@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Renowize</title>
+<meta name="theme-color" content="#1E3A5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Renowize">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-64.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="theme.css">
+<style>
+html,body{margin:0;padding:0;background:#F7F5F0}
+/* stop the page zooming or sliding about: no double-tap zoom, no sideways drift,
+   and form fields at 16px so phones don't zoom in when you tap them */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+html,body{overflow-x:clip;overscroll-behavior:none;max-width:100%}
+/* fixed header on every page; short pages don't scroll (no double bottom padding, real screen height) */
+html body .app{min-height:100vh;min-height:100dvh;padding-bottom:0 !important;display:flex;flex-direction:column}
+html body .app>.body{flex:1 0 auto;width:100%}
+html body .hdr{position:sticky !important;top:0;z-index:40}
+body.rz-noscroll{overflow:hidden;height:100dvh}
+/* no visible scroll bars anywhere — pages and lists still scroll normally */
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{display:none;width:0;height:0}
+input,select,textarea{font-size:16px !important}
+/* bottom bar: centred to the same width as the page, equal-width buttons, one label size, nothing wrapping */
+.nav{display:flex !important;justify-content:center;align-items:flex-end;gap:2px;
+  padding-left:max(6px, calc((100% - 640px) / 2 + 6px)) !important;padding-right:max(6px, calc((100% - 640px) / 2 + 6px)) !important;
+  padding-top:6px !important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px)) !important;box-sizing:border-box}
+.nav .navbtn{flex:1 1 0 !important;min-width:0;max-width:92px;padding:4px 0 2px !important;font-size:clamp(10px,2.7vw,11.5px) !important;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.nav .navbtn .navicon{width:40px;height:30px;display:flex !important;align-items:center;justify-content:center;border-radius:11px;flex:0 0 auto}
+.nav .navbtn .navicon .ic{width:21px !important;height:21px !important}
+.nav .navbtn.primary{flex:1 1 0 !important}
+.nav .navbtn.primary .navicon{width:44px;height:44px;border-radius:14px;margin-top:-10px}
+.nav .navbtn.primary .navicon .ic{width:22px !important;height:22px !important}
+.nav.nav-owner .navbtn{font-size:clamp(9.5px,2.5vw,11px) !important}
+.nav.nav-owner .navbtn .navicon{width:36px}
+/* buttons and text in proportion everywhere */
+.btn{min-height:46px;font-size:.9rem;line-height:1.2;border-radius:12px}
+.btn.small{min-height:38px;font-size:.8rem;padding:8px 14px;border-radius:10px}
+.btnrow .btn{min-width:0 !important;flex:1 1 140px}
+.hdr{padding-left:max(16px, calc((100% - 640px) / 2 + 16px)) !important;padding-right:max(16px, calc((100% - 640px) / 2 + 16px)) !important}
+.body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important}
+h2{font-size:1.4rem !important;line-height:1.2}
+h3{line-height:1.25}
+/* workers: the assistant lives in the header */
+.hdr-ai{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px 0 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.32);background:rgba(255,255,255,.1);color:#fff;font:600 .8rem 'Instrument Sans',system-ui,sans-serif;cursor:pointer}
+.hdr-ai.on{background:#fff;color:#1E3A5C;border-color:#fff}
+.hdr-ai .hdr-ai-ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-width:440px){.hdr-user:has(.hdr-ai) .hdr-who{display:none}}
+@media (max-width:360px){.hdr-ai span{display:none}.hdr-ai{padding:0 10px}}
+/* BOTTOM BAR ALWAYS AT THE BOTTOM: the page itself never moves on iPhone, only the middle part scrolls.
+   The header stays at the top and the bar stays at the bottom whenever the keyboard is closed. */
+@media screen{
+  html,body{height:100%;overflow:hidden !important}
+  #root{height:100%}
+  html body .app{height:100vh;height:100dvh;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  html body .app:has(>div>.hdr){overflow:hidden;display:flex;flex-direction:column}
+  html body .app>div:has(>.hdr){flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  html body .app>div>.hdr{flex:0 0 auto}
+  html body .app>div>main.body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    max-width:none;margin:0;box-sizing:border-box;
+    padding-left:max(16px, calc((100% - 640px) / 2 + 16px));padding-right:max(16px, calc((100% - 640px) / 2 + 16px));
+    padding-bottom:28px !important}
+  html body .app>div>nav.nav{position:relative !important;bottom:auto;flex:0 0 auto}
+}
+</style>
+<script>
+/* Saved files are named by what they are: "Invoice 1110.pdf", "Estimate 141.pdf", "Completion Report RNW-0015.pdf" */
+(function(){
+  function rename(n){
+    n=String(n==null?"":n);
+    var m=/^Renowize-(invoice|estimate)-(.*)\.pdf$/i.exec(n);
+    if(m)return (m[1].toLowerCase()==="invoice"?"Invoice":"Estimate")+" "+m[2]+".pdf";
+    m=/^Invoice-(.*)\.pdf$/i.exec(n);
+    if(m)return "Invoice "+m[1]+".pdf";
+    return n;
+  }
+  try{
+    var F=window.File;
+    if(F){var R=class extends F{constructor(b,n,o){super(b,rename(n),o)}};window.File=R;}
+  }catch(e){}
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest&&e.target.closest("a[download]");
+    if(a){var d=a.getAttribute("download");var nd=rename(d);if(nd!==d)a.setAttribute("download",nd);}
+  },true);
+  var P=window.print;
+  window.print=function(){
+    var ref=document.querySelector(".reportsheet .rp-ref");
+    if(!ref)return P.apply(window,arguments);
+    var t=document.title,done=false;
+    function back(){if(done)return;done=true;document.title=t;window.removeEventListener("afterprint",back);}
+    document.title="Completion Report "+(ref.textContent||"").trim();
+    window.addEventListener("afterprint",back);
+    try{return P.apply(window,arguments);}finally{setTimeout(back,60000);}
+  };
+})();
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="auth.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="signoff.js"></script>
+<script src="advisory.js"></script>
+<script src="viewer.js"></script>
+<script src="finance.js"></script>
+<script src="wiz-voice.js"></script>
+<script src="ai.js"></script>
+<script src="hours.js"></script>
+<script src="profit.js"></script>
+<script src="van.js"></script>
+<script src="writewiz.js"></script>
+<script src="todo.js"></script>
+<script src="receipts.js"></script>
+<script src="markup.js"></script>
+<script src="matbill.js"></script>
+<script src="look.js"></script>
+<script>
+/* iPhone: if the page gets nudged while typing, put it straight back once the keyboard closes,
+   and start each screen at the top when you tap the bottom bar. */
+(function(){
+  function typing(){var el=document.activeElement;return !!el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);}
+  function snap(){if(!typing()&&(window.scrollY||window.scrollX))window.scrollTo(0,0);}
+  document.addEventListener("focusout",function(){setTimeout(snap,80);setTimeout(snap,400);});
+  window.addEventListener("scroll",function(){if(!typing())snap();},{passive:true});
+  if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){setTimeout(snap,80);});
+  window.addEventListener("pageshow",snap);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(snap,80);});
+  document.addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest(".nav .navbtn, .hdr-brand"))setTimeout(function(){var b=document.querySelector("main.body");if(b)b.scrollTop=0;},0);
+  },true);
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+/* Renowize field app — approved design refresh (v1)
+   One look across every screen: warm ground, clean white cards with fine borders (no heavy shadows), Archivo headings,
+   Instrument Sans text, navy for actions, ink for selected chips, pills without dots, and every button, icon and label
+   sized in proportion and centred. Selectors start with "html body" so they win over the app's built-in styles. */
+:root{--rz-ground:#F7F5F0;--rz-ink:#1F2A36;--rz-muted:#5A6573;--rz-line:#E3DED3;--rz-line2:#E8E3D9;--rz-navy:#1E3A5C;--rz-clay:#C2693F;--rz-green:#2E7D4F}
+html body{background:var(--rz-ground)}
+html body .app{background:var(--rz-ground);color:var(--rz-ink)}
+
+/* type */
+html body h2{font-family:'Archivo',sans-serif;font-weight:600;font-size:1.5rem;letter-spacing:-.01em;line-height:1.2;color:var(--rz-ink);margin-bottom:12px}
+html body h3{font-family:'Archivo',sans-serif;font-weight:600;font-size:1rem;color:var(--rz-ink)}
+html body .card>h3:first-child{font-size:.72rem;font-family:'Instrument Sans',sans-serif;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rz-muted);margin:0 0 10px}
+html body .hint{color:var(--rz-muted);font-size:.84rem}
+html body .meta,html body .row-meta{color:var(--rz-muted);font-size:.82rem}
+html body .ref{font-family:'Instrument Sans',sans-serif;font-size:.74rem;letter-spacing:.02em;font-weight:600;color:var(--rz-muted)}
+html body label{color:var(--rz-muted);font-size:.76rem;font-weight:600}
+
+/* header: solid navy, aligned to the page */
+html body .hdr{background:var(--rz-navy);box-shadow:none;min-height:64px;align-items:center}
+html body .hdr-name{font-weight:800;letter-spacing:.05em;font-size:1rem}
+html body .hdr-sub{color:#B7C8DA;font-size:.62rem;letter-spacing:.18em}
+html body .hdr-account{width:40px;height:40px;border:1px solid rgba(255,255,255,.3)}
+html body .hdr-ai{height:40px}
+
+/* cards & rows */
+html body .card{background:#fff;border:1px solid var(--rz-line2);border-radius:18px;padding:16px;box-shadow:none;margin-bottom:12px}
+html body .row{background:#fff;border:1px solid var(--rz-line2);border-radius:18px;box-shadow:none;margin-bottom:10px}
+html body .row:not(.static):hover{box-shadow:0 4px 16px rgba(31,42,54,.06);border-color:#D6CFC2}
+html body .row-rail{display:none}
+html body .row-main{padding:14px 16px}
+html body .row.static{padding:14px 16px}
+html body .row-title{font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:1rem;color:var(--rz-ink)}
+html body .row-total{font-family:'Archivo',sans-serif;font-weight:700;padding:14px 16px}
+html body .linkarrow{color:#8A939E}
+html body .empty{background:#fff;border:1px dashed var(--rz-line);border-radius:18px}
+
+/* pills: no dots, consistent size */
+html body .pill{font-size:.69rem;font-weight:700;letter-spacing:.01em;padding:4px 10px;border-radius:999px;line-height:1.2}
+html body .pill::before{display:none}
+
+/* buttons: same height family, centred content */
+html body .btn{font-family:'Instrument Sans',sans-serif;font-weight:700;font-size:.9rem;min-height:46px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;gap:8px}
+html body .btn.small{min-height:38px;padding:0 14px;font-size:.8rem;border-radius:10px}
+html body .btn.primary{background:var(--rz-navy);box-shadow:none}
+html body .btn.primary:hover{background:#25476F}
+html body .btn.ghost{border:1px solid #C9D3DE;background:#fff}
+html body .btn .ic{width:18px;height:18px;flex:0 0 18px}
+html body .btnrow{gap:8px}
+html body .btnrow .btn{flex:1 1 140px;min-width:0}
+html body .back{font-family:'Instrument Sans',sans-serif;font-weight:600;color:var(--rz-navy);min-height:40px;display:inline-flex;align-items:center;padding:0 0 8px}
+
+/* chips: ink when selected */
+html body .chip{border:1px solid var(--rz-line);background:#fff;color:#3B4754;font-size:.82rem;font-weight:500;min-height:36px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center}
+html body .chip.on{background:var(--rz-ink);border-color:var(--rz-ink);color:#fff;font-weight:600;box-shadow:none}
+
+/* inputs */
+html body input,html body select,html body textarea{border:1px solid var(--rz-line);border-radius:12px;min-height:46px;font-size:16px;color:var(--rz-ink)}
+html body textarea{min-height:88px;line-height:1.45}
+html body input[type=checkbox],html body input[type=radio]{min-height:0}
+html body .search{border-radius:14px}
+
+/* status steps → a clean progress strip */
+html body .steps{gap:6px}
+html body .step{min-height:36px;border:1px solid var(--rz-line);font-size:.72rem;font-weight:600;border-radius:999px;display:flex;align-items:center;justify-content:center}
+html body .step.done{background:var(--rz-navy);border-color:var(--rz-navy)}
+
+/* job page hero (approved: navy header with the address and big actions) */
+html body .card.jobhero{background:var(--rz-navy);border-color:var(--rz-navy);color:#fff;padding:18px}
+html body .card.jobhero .ref{color:#B7C8DA}
+html body .card.jobhero h2{color:#fff;font-size:1.55rem;margin:6px 0 4px}
+html body .card.jobhero .hero-addr{color:#DCE6F0;font-size:.88rem;margin:0 0 4px;line-height:1.4}
+html body .card.jobhero .meta{color:#B7C8DA}
+html body .card.jobhero .hint{color:#DCE6F0}
+html body .card.jobhero .btn.primary{background:#fff;color:var(--rz-navy)}
+html body .card.jobhero .btn.primary.end{background:#fff;color:#B3261E}
+html body .card.jobhero .btn.ghost{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+html body .card.jobhero .step{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#DCE6F0}
+html body .card.jobhero .step.done{background:#fff;border-color:#fff;color:var(--rz-navy)}
+html body .card.jobhero .meta.stamp{color:#DCE6F0}
+
+/* home */
+html body .dash-greet h2{font-family:'Archivo',sans-serif;font-weight:600;font-size:1.7rem}
+html body .dash-act{border:1px solid var(--rz-line);border-radius:16px;min-height:52px;font-family:'Instrument Sans',sans-serif}
+html body .dash-act-ic{width:30px;height:30px;border-radius:9px;background:var(--rz-navy);display:flex;align-items:center;justify-content:center}
+html body .dashcard.alert{border:1px solid #F0C6C0;background:#FDF3F1;border-radius:18px}
+html body .dashcard.attention{border:1px solid #F1D9A6;background:#FFF6E5;border-radius:18px}
+
+/* photos */
+html body .ph{border-radius:12px;box-shadow:none;border:1px solid var(--rz-line2)}
+html body .ph-tag{background:rgba(255,255,255,.92);color:var(--rz-ink);font-weight:700;letter-spacing:.06em}
+html body .ph-x{width:28px;height:28px;display:flex;align-items:center;justify-content:center;padding:0}
+
+/* sheets, overlays, toasts */
+html body .overlaycard{border-radius:20px}
+html body .sheet{background:#fff;border-radius:22px 22px 0 0}
+html body .sheet-opt{border:1px solid var(--rz-line);border-radius:14px;min-height:50px;display:flex;align-items:center;justify-content:center}
+html body .toast{background:var(--rz-ink);border-left:0;border-radius:14px;text-align:center}
+
+/* sign in: people as cards, big PIN keypad */
+html body .authwrap{background:var(--rz-ground)}
+html body .card.authcard{border-radius:22px;padding:22px}
+html body .userbtn{display:flex !important;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px !important;margin-bottom:8px;background:#fff !important;border:1px solid var(--rz-line) !important;border-radius:16px !important;
+  font:600 1rem 'Instrument Sans',sans-serif !important;color:var(--rz-ink) !important;text-align:left;cursor:pointer}
+html body .userbtn .rz-init{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#E7EDF4;color:var(--rz-navy);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+html body .grouplabel{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rz-muted);margin:14px 0 8px}
+.rz-keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.rz-keypad button{height:58px;border-radius:16px;border:0;background:#F3EFE6;font:600 1.4rem 'Archivo',sans-serif;color:var(--rz-ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.rz-keypad button:active{background:#E6E0D3}
+.rz-keypad button.k-del{font-size:1.1rem;color:var(--rz-muted);background:transparent}
+.rz-dots{display:flex;justify-content:center;gap:14px;margin:14px 0 4px}
+.rz-dots span{width:14px;height:14px;border-radius:50%;background:#D9D3C7;transition:background .15s}
+.rz-dots span.on{background:var(--rz-navy)}
+html body .authcard input[type=password].rz-hidden-pin{position:absolute;opacity:0;pointer-events:none;height:1px;min-height:0;width:1px}
+.rz-langs{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.rz-langs button{min-height:34px;padding:0 12px;border:1px solid var(--rz-line);background:#fff;border-radius:999px;font:500 .8rem 'Instrument Sans',sans-serif;color:#3B4754;cursor:pointer}
+.rz-langs button.on{border-color:var(--rz-navy);color:var(--rz-navy);font-weight:700}
+
+/* everything centred on wide screens */
+html body .body{max-width:640px;margin-left:auto;margin-right:auto}
+
+/* Jobs list: search and status filters stay pinned under the header while the list scrolls */
+html body .jobsbar{position:sticky;top:var(--rz-hdr-h,64px);z-index:30;background:var(--rz-ground);margin:-18px -16px 10px;padding:12px 16px 2px;border-bottom:1px solid transparent;transition:border-color .15s,box-shadow .15s}
+html body .jobsbar.stuck{border-bottom-color:var(--rz-line);box-shadow:0 6px 14px -10px rgba(31,42,54,.25)}
+html body .jobsbar .search{margin-bottom:10px}
+html body .jobsbar .filters{margin-bottom:0;padding-bottom:10px}
