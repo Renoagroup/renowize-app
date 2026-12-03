@@ -54,53 +54,7 @@ h3{line-height:1.25}
 .hdr-ai .hdr-ai-ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 @media (max-width:440px){.hdr-user:has(.hdr-ai) .hdr-who{display:none}}
 @media (max-width:360px){.hdr-ai span{display:none}.hdr-ai{padding:0 10px}}
-/* BOTTOM BAR ALWAYS AT THE BOTTOM: the page itself never moves on iPhone, only the middle part scrolls.
-   The header stays at the top and the bar stays at the bottom whenever the keyboard is closed. */
-@media screen{
-  html,body{height:100%;overflow:hidden !important}
-  #root{height:100%}
-  html body .app{height:100vh;height:100dvh;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  html body .app:has(>div>.hdr){overflow:hidden;display:flex;flex-direction:column}
-  html body .app>div:has(>.hdr){flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  html body .app>div>.hdr{flex:0 0 auto}
-  html body .app>div>main.body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    max-width:none;margin:0;box-sizing:border-box;
-    padding-left:max(16px, calc((100% - 640px) / 2 + 16px));padding-right:max(16px, calc((100% - 640px) / 2 + 16px));
-    padding-bottom:28px !important}
-  html body .app>div>nav.nav{position:relative !important;bottom:auto;flex:0 0 auto}
-}
 </style>
-<script>
-/* Saved files are named by what they are: "Invoice 1110.pdf", "Estimate 141.pdf", "Completion Report RNW-0015.pdf" */
-(function(){
-  function rename(n){
-    n=String(n==null?"":n);
-    var m=/^Renowize-(invoice|estimate)-(.*)\.pdf$/i.exec(n);
-    if(m)return (m[1].toLowerCase()==="invoice"?"Invoice":"Estimate")+" "+m[2]+".pdf";
-    m=/^Invoice-(.*)\.pdf$/i.exec(n);
-    if(m)return "Invoice "+m[1]+".pdf";
-    return n;
-  }
-  try{
-    var F=window.File;
-    if(F){var R=class extends F{constructor(b,n,o){super(b,rename(n),o)}};window.File=R;}
-  }catch(e){}
-  document.addEventListener("click",function(e){
-    var a=e.target&&e.target.closest&&e.target.closest("a[download]");
-    if(a){var d=a.getAttribute("download");var nd=rename(d);if(nd!==d)a.setAttribute("download",nd);}
-  },true);
-  var P=window.print;
-  window.print=function(){
-    var ref=document.querySelector(".reportsheet .rp-ref");
-    if(!ref)return P.apply(window,arguments);
-    var t=document.title,done=false;
-    function back(){if(done)return;done=true;document.title=t;window.removeEventListener("afterprint",back);}
-    document.title="Completion Report "+(ref.textContent||"").trim();
-    window.addEventListener("afterprint",back);
-    try{return P.apply(window,arguments);}finally{setTimeout(back,60000);}
-  };
-})();
-</script>
 </head>
 <body>
 <div id="root"></div>
@@ -122,22 +76,6 @@ h3{line-height:1.25}
 <script src="markup.js"></script>
 <script src="matbill.js"></script>
 <script src="look.js"></script>
-<script>
-/* iPhone: if the page gets nudged while typing, put it straight back once the keyboard closes,
-   and start each screen at the top when you tap the bottom bar. */
-(function(){
-  function typing(){var el=document.activeElement;return !!el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);}
-  function snap(){if(!typing()&&(window.scrollY||window.scrollX))window.scrollTo(0,0);}
-  document.addEventListener("focusout",function(){setTimeout(snap,80);setTimeout(snap,400);});
-  window.addEventListener("scroll",function(){if(!typing())snap();},{passive:true});
-  if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){setTimeout(snap,80);});
-  window.addEventListener("pageshow",snap);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(snap,80);});
-  document.addEventListener("click",function(e){
-    if(e.target.closest&&e.target.closest(".nav .navbtn, .hdr-brand"))setTimeout(function(){var b=document.querySelector("main.body");if(b)b.scrollTop=0;},0);
-  },true);
-})();
-</script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* Renowize field app — offline shell cache + push (v22)
    v10: network-first — with signal the app always loads the latest version (no more "close and reopen twice"
    after an update); the cached copy is only used offline or if the network takes more than 4 seconds. */
-const CACHE = "rnw-v27";
+const CACHE = "rnw-v28";
 const SHELL = ["/", "/index.html", "/app.js", "/signoff.js", "/advisory.js", "/viewer.js", "/auth.js", "/finance.js", "/ai.js", "/wiz-voice.js", "/hours.js", "/profit.js", "/van.js", "/writewiz.js", "/todo.js", "/receipts.js", "/markup.js", "/matbill.js", "/look.js", "/theme.css", "/i18n.js", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-64.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
