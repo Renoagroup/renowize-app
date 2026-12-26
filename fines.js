@@ -343,16 +343,28 @@
       opt = opt || {};
       var base = Object.assign({ stage: "pcn", status: "open", kind: "parking", recharge: "company" }, f || {});
       var v = Object.assign({}, base, opt.draft || {});
+      var older = false, note = "";
       if (opt.update && f) {
-        // keep what we know, take the new letter's stage/amounts/dates
-        ["pcn", "issuer", "vrm", "contravention", "location", "offence_date", "offence_time", "kind", "london", "driver_id", "driver_name"].forEach(function (k) { if (!opt.draft[k] && base[k]) v[k] = base[k]; });
-        if (["paid", "cancelled", "closed"].indexOf(base.status) < 0) v.status = base.status === "challenging" && opt.draft.stage === base.stage ? "challenging" : "open";
+        var rank = function (k) { var i = ["pcn", "nto", "rejection", "charge_cert", "order_recovery", "warrant", "enforcement"].indexOf(k); return i < 0 ? 0 : i; };
+        older = rank(opt.draft.stage) < rank(base.stage);
+        if (older) {
+          // an earlier letter arriving late (e.g. the notice to owner after the charge certificate): keep the fine where it is,
+          // just fill in any details we didn't have and file the letter with it
+          v = Object.assign({}, base);
+          ["issuer", "vrm", "contravention", "location", "offence_date", "offence_time"].forEach(function (k) { if (!base[k] && opt.draft[k]) v[k] = opt.draft[k]; });
+          note = "earlier " + stageName(opt.draft.stage) + (opt.draft.letter_date ? " dated " + d8(opt.draft.letter_date) : "");
+        } else {
+          // a newer letter: keep what we know, take its stage/amounts/dates
+          ["pcn", "issuer", "vrm", "contravention", "location", "offence_date", "offence_time", "kind", "london", "driver_id", "driver_name"].forEach(function (k) { if (!opt.draft[k] && base[k]) v[k] = base[k]; });
+          if (["paid", "cancelled", "closed"].indexOf(base.status) < 0) v.status = base.status === "challenging" && opt.draft.stage === base.stage ? "challenging" : "open";
+        }
       }
       function opts(list, cur) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(cur || "") === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join(""); }
       var kinds = Object.keys(S.kinds).map(function (k) { return [k, S.kinds[k]]; });
       var title = opt.update ? (opt.matched ? "Update for " + v.pcn : "New letter — " + v.pcn) : f ? "Edit " + f.pcn : "Check and save";
       var ov = overlay(head(title) +
-        (opt.matched ? '<div class="f-note ok">This PCN is already on the system — the letter will be added to it as an update.</div>' : "") +
+        (older ? '<div class="f-note ok">This is an earlier letter (' + esc(stageName(opt.draft.stage)) + ') for a fine that\'s already at <b>' + esc(stageName(base.stage)) + '</b>. It will be filed with the fine and noted in its history — the stage, amount and deadline stay as they are.</div>' :
+          opt.matched ? '<div class="f-note ok">This PCN is already on the system — the letter will be added to it as an update.</div>' : "") +
         (opt.summary ? '<div class="f-note">' + esc(opt.summary) + "</div>" : "") +
         (opt.draft && !opt.update ? '<p class="hint" style="margin:10px 0 0">Wiz filled this in from the letter — check the numbers, then save.</p>' : "") +
         '<div class="f-two"><div><label>PCN number</label><input class="i-pcn" value="' + esc(v.pcn) + '" autocapitalize="characters"></div><div><label>Vehicle reg</label><input class="i-vrm" value="' + esc(v.vrm) + '" autocapitalize="characters"></div></div>' +
@@ -385,7 +397,7 @@
         if (!fine.pcn) { ov.err("Add the PCN number."); return; }
         if (f) fine.id = f.id;
         b.disabled = true; b.textContent = "Saving…"; ov.err("");
-        call({ action: "save", fine: fine, letters: opt.letters || [], summary: opt.summary || "" }).then(function (r) {
+        call({ action: "save", fine: fine, letters: opt.letters || [], summary: older ? note : (opt.summary || "") }).then(function (r) {
           upsert(r.fine); ov.close(); S.open = r.fine.id; draw();
           if (!f && !r.fine.driver_name && (opt.onJobs || []).length > 1) driver(r.fine, opt.onJobs);
         }).catch(function (e) { ov.err(e.message); b.disabled = false; b.textContent = "Save"; });
