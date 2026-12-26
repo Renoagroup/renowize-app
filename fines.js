@@ -1,0 +1,537 @@
+/* Renowize field app — Fines (v1). Owners only (Manage → Fines).
+   1. Add a fine: snap the letter (or pick a PDF/photos) and Wiz reads the PCN, reg, issuer, stage, amounts and dates.
+      Check it, tap Save. A letter for a PCN that's already on the system is added to that fine as an update.
+   2. One card per fine: the next deadline in big text, what to do, and a simple timeline of the stages.
+   3. Reminders arrive as push notifications 7, 3 and 1 days before each deadline, on the day, and while overdue.
+   4. Forms: the right Traffic Enforcement Centre form (TE13 or PE3, plus TE14 if late) filled in from gov.uk's
+      current PDF with the company's details, ready to sign and send to tec@justice.gov.uk.
+   5. Driver: suggested from the vehicle's usual driver and who was on a job that day; mark company cost or recharge.
+   Server: the "fines" function. */
+(function () {
+  var KEEP = 5; // fines shown before "See all"
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function gbp(n) { return n === null || n === undefined || n === "" ? "" : "£" + (Number(n) || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function d8(s) { return s ? new Date(s + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""; }
+  function dt(s) { return s ? new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""; }
+  function days(a, b) { return Math.round((new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 86400000); }
+  function todayStr() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+  var STAGES = [
+    ["pcn", "Penalty charge notice", "PCN"], ["nto", "Notice to owner", "Notice to owner"], ["rejection", "Rejection notice", "Rejected"],
+    ["charge_cert", "Charge certificate", "Charge cert."], ["order_recovery", "Order for recovery (court)", "Court order"],
+    ["warrant", "Warrant / bailiff", "Bailiff"]];
+  function stageName(k) { var s = STAGES.filter(function (x) { return x[0] === k; })[0] || (k === "enforcement" ? ["", "Enforcement agent"] : ["", k]); return s[1]; }
+  var STATUS = { open: "Open", challenging: "Challenging", paid: "Paid", cancelled: "Cancelled", closed: "Closed" };
+  function tecForm(f) {
+    var k = f.kind;
+    if (k === "police" || k === "private" || k === "other") return null;
+    if (k === "parking" || k === "moving_outside" || k === "dart" || k === "caz") return "TE13";
+    if (k === "bus_lane") return f.london === false ? "TE13" : "PE3";
+    return "PE3";
+  }
+  function isOpen(f) { return f.status === "open" || f.status === "challenging"; }
+
+  var css =
+    ".rz-fines .f-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.rz-fines .f-top h2{margin:0}" +
+    ".rz-fines .f-gear{width:42px;height:42px;border-radius:12px;border:1.5px solid #C9D3DE;background:#fff;color:#1E3A5C;display:flex;align-items:center;justify-content:center;cursor:pointer}" +
+    ".rz-fines .f-gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}" +
+    ".rz-fines .f-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}" +
+    ".rz-fines .f-stat{background:#fff;border:1px solid var(--rz-line2,#E8E3D9);border-radius:14px;padding:12px 10px;text-align:left;cursor:pointer;font:inherit;color:inherit}" +
+    ".rz-fines .f-stat b{display:block;font:700 1.45rem 'Archivo',sans-serif;color:#1E3A5C;line-height:1.1}.rz-fines .f-stat span{font-size:.74rem;color:#5A6573}" +
+    ".rz-fines .f-stat.red b{color:#B3261E}.rz-fines .f-stat.amber b{color:#8A5A00}.rz-fines .f-stat.on{border-color:#1E3A5C;box-shadow:0 0 0 1.5px #1E3A5C inset}" +
+    ".rz-fines .f-add{width:100%;margin:12px 0 4px}" +
+    ".rz-fines .f-chips{display:flex;gap:8px;margin:12px 0 2px;overflow-x:auto;padding-bottom:2px}.rz-fines .f-chips .chip{white-space:nowrap;flex:0 0 auto}.rz-fines .chip.on{background:#1E3A5C;color:#fff;border-color:#1E3A5C}" +
+    ".rz-fines .f-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #E7E1D5;cursor:pointer}.rz-fines .f-row:first-child{border-top:0}" +
+    ".rz-fines .f-row .main{flex:1;min-width:0}.rz-fines .f-row .t{font-weight:600;color:#1E3A5C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".rz-fines .f-row .m{font-size:.78rem;color:#5C6E81;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
+    ".rz-fines .f-row .r{text-align:right;white-space:nowrap;font-weight:700;color:#1E3A5C;font-size:.9rem}" +
+    ".f-due{display:inline-block;font-size:.68rem;font-weight:700;border-radius:999px;padding:3px 9px;margin-top:4px;background:#DCE6F1;color:#1E3A5C}" +
+    ".f-due.amber{background:#F6EDD9;color:#8A5A00}.f-due.red{background:#FBE3E0;color:#B3261E}.f-due.green{background:#DDF0E3;color:#1F6B3A}.f-due.grey{background:#EEF0F2;color:#5A6573}" +
+    ".rz-fines .f-more{border:0;background:none;color:#1E3A5C;font-weight:600;font-size:.85rem;padding:10px 0 2px;cursor:pointer}" +
+    ".rz-fines .f-hero{text-align:left}.rz-fines .f-hero .k{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5A6573}" +
+    ".rz-fines .f-hero .big{font:700 1.7rem 'Archivo',sans-serif;color:#1E3A5C;margin:4px 0 2px;line-height:1.15}.rz-fines .f-hero .big.red{color:#B3261E}.rz-fines .f-hero .big.amber{color:#8A5A00}" +
+    ".rz-fines .f-hero .act{font-size:.95rem;color:#1F2A36;margin-top:4px}.rz-fines .f-hero .amt{font:700 1.1rem 'Archivo',sans-serif;color:#1E3A5C;margin-top:8px}" +
+    ".rz-fines .f-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.rz-fines .f-btns .btn{width:100%}" +
+    ".rz-fines .f-tl{display:flex;gap:0;margin:6px 0 2px;overflow-x:auto}" +
+    ".rz-fines .f-tl .s{flex:1 1 0;min-width:0;text-align:center;font-size:.62rem;line-height:1.2;color:#8A96A3;position:relative;padding-top:20px}" +
+    ".rz-fines .f-tl .s:before{content:'';position:absolute;top:5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#E3DED3;z-index:1}" +
+    ".rz-fines .f-tl .s:after{content:'';position:absolute;top:10px;left:-50%;width:100%;height:2px;background:#E3DED3}.rz-fines .f-tl .s:first-child:after{display:none}" +
+    ".rz-fines .f-tl .s.done{color:#1E3A5C}.rz-fines .f-tl .s.done:before,.rz-fines .f-tl .s.done:after{background:#1E3A5C}" +
+    ".rz-fines .f-tl .s.now{color:#1E3A5C;font-weight:700}.rz-fines .f-tl .s.now:before{background:#C2693F;box-shadow:0 0 0 4px #F3DFD3}" +
+    ".rz-fines .f-kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #E7E1D5;font-size:.9rem}.rz-fines .f-kv:first-of-type{border-top:0}" +
+    ".rz-fines .f-kv span:first-child{color:#5A6573}.rz-fines .f-kv span:last-child{text-align:right;color:#1F2A36;font-weight:500}" +
+    ".rz-fines .f-lets{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.rz-fines .f-lets a{flex:0 0 auto;width:74px;height:96px;border-radius:10px;border:1px solid #E3DED3;background:#F7F5F0 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;font-size:.62rem;color:#5A6573;text-decoration:none;padding-bottom:4px}" +
+    ".rz-fines .f-hist{font-size:.84rem;padding:8px 0;border-top:1px solid #E7E1D5}.rz-fines .f-hist:first-child{border-top:0}.rz-fines .f-hist small{display:block;color:#8A96A3;font-size:.72rem;margin-top:2px}" +
+    ".rz-fines .f-seg,.f-ov .f-seg{display:flex;background:#EEF0F2;border-radius:12px;padding:3px;gap:3px}" +
+    ".f-seg button{flex:1;border:0;background:none;border-radius:9px;min-height:38px;font:600 .82rem 'Instrument Sans',system-ui,sans-serif;color:#5A6573;cursor:pointer}.f-seg button.on{background:#fff;color:#1E3A5C;box-shadow:0 1px 3px rgba(0,0,0,.12)}" +
+    ".rz-fines .f-del{border:0;background:none;color:#B3261E;font-weight:600;font-size:.85rem;padding:14px 0 4px;cursor:pointer}" +
+    ".f-ov .overlaycard{color:#1E3A5C}.f-ov .f-two{display:flex;gap:10px}.f-ov .f-two>div{flex:1;min-width:0}.f-ov input,.f-ov select,.f-ov textarea{width:100%;box-sizing:border-box}" +
+    ".f-ov .f-err{color:#C0392B;font-size:.85rem;margin-top:10px}.f-ov .f-actions{display:flex;gap:10px;margin-top:16px}.f-ov .f-actions .btn{flex:1}" +
+    ".f-ov .f-note{background:#F7F5F0;border-radius:12px;padding:10px 12px;font-size:.84rem;color:#1F2A36;margin-top:10px;line-height:1.45}" +
+    ".f-ov .f-note.warn{background:#FFF6E5;color:#6B4A00}.f-ov .f-note.ok{background:#DDF0E3;color:#1F6B3A}" +
+    ".f-ov .f-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid #E3DED3;border-radius:12px;margin-top:8px;cursor:pointer;font-size:.88rem;line-height:1.35}" +
+    ".f-ov .f-opt.on{border-color:#1E3A5C;background:#F3F6FA}.f-ov .f-opt input{width:auto;margin-top:2px;flex:0 0 auto}.f-ov .f-opt b{display:block}" +
+    ".f-ov .f-drop{border:2px dashed #C9D3DE;border-radius:16px;padding:22px 14px;text-align:center;color:#5A6573;font-size:.88rem;margin-top:6px}" +
+    ".f-ov .f-drop .btn{margin-top:10px;width:100%}.f-ov .f-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}" +
+    ".f-ov .f-thumbs span{width:56px;height:72px;border-radius:8px;background:#EEF0F2 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#5A6573}" +
+    ".f-ov .f-spin{width:34px;height:34px;border-radius:50%;border:3px solid #DCE6F1;border-top-color:#1E3A5C;animation:fSpin 1s linear infinite;margin:18px auto 10px}" +
+    ".f-ov details summary{cursor:pointer;font-weight:600;font-size:.88rem;margin-top:14px;color:#1E3A5C}" +
+    ".f-ov .f-vrow{display:flex;gap:8px;align-items:center;margin-top:8px}.f-ov .f-vrow input{flex:1}.f-ov .f-vrow select{flex:1}.f-ov .f-vrow button{flex:0 0 auto;border:0;background:none;color:#B3261E;font-size:1.3rem;cursor:pointer;padding:0 4px}" +
+    "@keyframes fSpin{to{transform:rotate(360deg)}}";
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  // ---------- shared bits ----------
+  function overlay(html) {
+    var ov = document.createElement("div"); ov.className = "overlay f-ov";
+    ov.innerHTML = '<div class="overlaycard">' + html + "</div>";
+    document.body.appendChild(ov);
+    var prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    ov.close = function () { ov.remove(); document.body.style.overflow = prev; };
+    ov.onclick = function (e) { if (e.target === ov || (e.target.closest && e.target.closest(".f-x"))) ov.close(); };
+    ov.q = function (s) { return ov.querySelector(s); };
+    ov.err = function (m) { var g = ov.q(".f-err"); if (g) { g.textContent = m || ""; g.hidden = !m; } };
+    return ov;
+  }
+  function head(title) { return '<div class="row-top"><h3>' + esc(title) + '</h3><button class="ph-x inline f-x" aria-label="Close">×</button></div>'; }
+  function dueInfo(f, today) {
+    if (f.status === "paid") return { cls: "green", text: "Paid" + (f.paid_on ? " " + d8(f.paid_on) : "") };
+    if (f.status === "cancelled") return { cls: "green", text: "Cancelled" };
+    if (f.status === "closed") return { cls: "grey", text: "Closed" };
+    if (!f.next_deadline) return { cls: "grey", text: "No date set" };
+    var n = days(f.next_deadline, today);
+    if (n < 0) return { cls: "red", text: "Overdue " + (-n) + " day" + (n === -1 ? "" : "s"), n: n };
+    if (n === 0) return { cls: "red", text: "Due today", n: 0 };
+    if (n <= 7) return { cls: "amber", text: "Due in " + n + " day" + (n === 1 ? "" : "s"), n: n };
+    return { cls: "", text: "Due " + d8(f.next_deadline), n: n };
+  }
+  // shrink phone photos before sending (keeps them readable, well under upload limits)
+  function readFiles(files) {
+    return Promise.all(Array.prototype.slice.call(files, 0, 4).map(function (file) {
+      return new Promise(function (ok, bad) {
+        var fr = new FileReader();
+        fr.onerror = function () { bad(new Error("Couldn't open that file.")); };
+        fr.onload = function () {
+          var src = String(fr.result);
+          if (file.type === "application/pdf") { if (file.size > 8e6) return bad(new Error("That PDF is too big — under 8 MB please.")); return ok(src); }
+          var img = new Image();
+          img.onload = function () {
+            var max = 2000, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+            var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            ok(c.toDataURL("image/jpeg", 0.82));
+          };
+          img.onerror = function () { bad(new Error("Couldn't read that photo — try JPG or PNG.")); };
+          img.src = src;
+        };
+        fr.readAsDataURL(file);
+      });
+    }));
+  }
+  function savePdf(b64, name) {
+    var bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var file = new File([u8], name, { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: name }).catch(function () {});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  // a push notification opened the app on a fine: /?fines=<id>
+  var wantId = null;
+  try {
+    var qs = new URLSearchParams(location.search), fid = qs.get("fines");
+    if (fid) {
+      wantId = fid; history.replaceState(null, "", location.pathname);
+      var tries = 0, t = setInterval(function () {
+        if (window.__rzGo && document.querySelector(".nav")) { clearInterval(t); window.__rzGo("fines"); }
+        else if (++tries > 60) clearInterval(t);
+      }, 250);
+    }
+  } catch (e) {}
+
+  function mount(el) {
+    var uid = el.getAttribute("data-uid");
+    var token = window.__rzToken && window.__rzToken(uid);
+    if (!token) { window.__rzRelogin(el, "Fines"); return; }
+    var S = { fines: [], kinds: {}, grounds: {}, settings: {}, vehicles: [], team: [], today: todayStr(), filter: "open", stat: "", search: "", open: null, showAll: false };
+    function call(b) {
+      b.token = token;
+      return window.__rzInvoke("fines", b).then(function (r) {
+        if (!r || !r.success) { if (r && r.relogin) { window.__rzRelogin(el, "Fines"); } throw new Error((r && r.error) || "Couldn't reach the server."); }
+        return r;
+      });
+    }
+    function load() {
+      el.innerHTML = '<div class="f-top"><h2>Fines</h2></div><p class="hint">Loading…</p>';
+      call({ action: "list" }).then(function (r) {
+        S.fines = r.fines || []; S.kinds = r.kinds || {}; S.grounds = r.grounds || {}; S.settings = r.settings || {};
+        S.vehicles = r.vehicles || []; S.team = r.team || []; S.today = r.today || todayStr();
+        if (wantId && S.fines.some(function (f) { return f.id === wantId; })) { S.open = wantId; }
+        wantId = null;
+        draw();
+      }).catch(function (e) { el.innerHTML = '<div class="card"><h2 style="margin-top:0">Fines</h2><p class="hint">' + esc(e.message) + '</p><div class="btnrow"><button class="btn primary f-retry">Try again</button></div></div>'; var b = el.querySelector(".f-retry"); if (b) b.onclick = load; });
+    }
+    function upsert(f) {
+      var i = S.fines.findIndex(function (x) { return x.id === f.id; });
+      if (i >= 0) S.fines[i] = f; else S.fines.unshift(f);
+      S.fines.sort(function (a, b) {
+        var ao = isOpen(a) ? 0 : 1, bo = isOpen(b) ? 0 : 1; if (ao !== bo) return ao - bo;
+        return String(a.next_deadline || "9999").localeCompare(String(b.next_deadline || "9999"));
+      });
+    }
+    function byId(id) { return S.fines.filter(function (f) { return f.id === id; })[0]; }
+    function draw() { if (S.open && byId(S.open)) drawFine(byId(S.open)); else { S.open = null; drawList(); } window.scrollTo(0, 0); }
+
+    // ---------- list ----------
+    function drawList() {
+      var open = S.fines.filter(isOpen);
+      var week = open.filter(function (f) { var d = f.next_deadline && days(f.next_deadline, S.today); return d !== null && d !== undefined && d >= 0 && d <= 7; });
+      var over = open.filter(function (f) { return f.next_deadline && days(f.next_deadline, S.today) < 0; });
+      var owed = open.reduce(function (s, f) { return s + (Number(f.amount_due) || 0); }, 0);
+      var q = S.search.trim().toLowerCase();
+      var list = S.fines.filter(function (f) {
+        if (S.stat === "week" && week.indexOf(f) < 0) return false;
+        if (S.stat === "over" && over.indexOf(f) < 0) return false;
+        if (S.stat === "owed" && !isOpen(f)) return false;
+        if (!S.stat) {
+          if (S.filter === "open" && !isOpen(f)) return false;
+          if (S.filter === "done" && isOpen(f)) return false;
+          if (S.filter === "driver" && f.recharge !== "driver") return false;
+        }
+        return !q || [f.pcn, f.vrm, f.issuer, f.location, f.driver_name].join(" ").toLowerCase().indexOf(q) >= 0;
+      });
+      var shown = S.showAll ? list : list.slice(0, KEEP);
+      el.innerHTML =
+        '<button class="back f-back">← Manage</button>' +
+        '<div class="f-top"><h2>Fines</h2><button class="f-gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>' +
+        '<div class="f-stats">' +
+        '<button class="f-stat amber' + (S.stat === "week" ? " on" : "") + '" data-stat="week"><b>' + week.length + '</b><span>Due this week</span></button>' +
+        '<button class="f-stat red' + (S.stat === "over" ? " on" : "") + '" data-stat="over"><b>' + over.length + '</b><span>Overdue</span></button>' +
+        '<button class="f-stat' + (S.stat === "owed" ? " on" : "") + '" data-stat="owed"><b>' + (owed >= 1000 ? "£" + (owed / 1000).toFixed(1) + "k" : "£" + Math.round(owed)) + '</b><span>Outstanding</span></button></div>' +
+        '<button class="btn primary f-add">+ Add a fine</button>' +
+        (S.stat ? '<p class="hint" style="margin:10px 0 0">Showing: ' + { week: "due this week", over: "overdue", owed: "all outstanding" }[S.stat] + ' · <a href="#" class="f-clear">show all</a></p>' :
+          '<div class="f-chips">' + [["open", "Open"], ["done", "Paid & closed"], ["driver", "Recharge to driver"], ["all", "All"]].map(function (c) {
+            return '<button class="chip' + (S.filter === c[0] ? " on" : "") + '" data-f="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>") +
+        (S.fines.length > 4 ? '<input class="search f-search" placeholder="Search PCN, reg, issuer, driver" value="' + esc(S.search) + '" style="margin-top:10px">' : "") +
+        '<div class="card" style="margin-top:12px">' + (shown.length ? shown.map(function (f) {
+          var d = dueInfo(f, S.today);
+          return '<div class="f-row" data-id="' + f.id + '"><div class="main"><div class="t">' + esc(f.pcn) + (f.issuer ? " · " + esc(f.issuer) : "") + '</div>' +
+            '<div class="m">' + esc([f.vrm, stageName(f.stage), isOpen(f) ? f.next_action : ""].filter(Boolean).join(" · ")) + '</div>' +
+            '<span class="f-due ' + d.cls + '">' + esc(d.text) + '</span></div><div class="r">' + gbp(isOpen(f) ? f.amount_due : (f.paid_amount || f.amount_due)) + "</div></div>";
+        }).join("") : '<p class="hint" style="margin:4px 0">' + (S.fines.length ? "Nothing here." : "No fines yet. Tap <b>+ Add a fine</b> and take a photo of the letter.") + "</p>") +
+        (list.length > KEEP ? '<button class="f-more">' + (S.showAll ? "Show fewer" : "See all " + list.length + " fines") + "</button>" : "") + "</div>";
+      el.querySelector(".f-back").onclick = function () { if (window.__rzGo) window.__rzGo("manage"); };
+      el.querySelector(".f-gear").onclick = settings;
+      el.querySelector(".f-add").onclick = function () { addFlow(null); };
+      Array.prototype.forEach.call(el.querySelectorAll("[data-stat]"), function (b) { b.onclick = function () { var k = b.getAttribute("data-stat"); S.stat = S.stat === k ? "" : k; S.showAll = false; drawList(); }; });
+      Array.prototype.forEach.call(el.querySelectorAll("[data-f]"), function (b) { b.onclick = function () { S.filter = b.getAttribute("data-f"); S.showAll = false; drawList(); }; });
+      var cl = el.querySelector(".f-clear"); if (cl) cl.onclick = function (e) { e.preventDefault(); S.stat = ""; S.filter = "all"; drawList(); };
+      var mo = el.querySelector(".f-more"); if (mo) mo.onclick = function () { S.showAll = !S.showAll; drawList(); };
+      var se = el.querySelector(".f-search"); if (se) se.oninput = function () { S.search = se.value; var p = se.selectionStart; drawList(); var n = el.querySelector(".f-search"); n.focus(); n.setSelectionRange(p, p); };
+      Array.prototype.forEach.call(el.querySelectorAll(".f-row"), function (r) { r.onclick = function () { S.open = r.getAttribute("data-id"); draw(); }; });
+    }
+
+    // ---------- one fine ----------
+    function drawFine(f) {
+      var d = dueInfo(f, S.today), form = tecForm(f);
+      var idx = STAGES.findIndex(function (s) { return s[0] === (f.stage === "enforcement" ? "warrant" : f.stage); });
+      var hist = (f.history || []).slice().reverse();
+      el.innerHTML =
+        '<button class="back f-back">← Fines</button>' +
+        '<div class="card f-hero"><div class="k">' + esc(f.pcn) + (f.issuer ? " · " + esc(f.issuer) : "") + '</div>' +
+        (isOpen(f) ? '<div class="big ' + (d.cls === "red" ? "red" : d.cls === "amber" ? "amber" : "") + '">' + esc(d.text) + '</div>' +
+          (f.next_deadline && d.text.indexOf(d8(f.next_deadline)) < 0 ? '<div class="hint" style="margin:0">' + d8(f.next_deadline) + "</div>" : "") +
+          '<div class="act">' + esc(f.next_action || "") + '</div>' :
+          '<div class="big" style="color:#1F6B3A">' + esc(d.text) + "</div>") +
+        (f.amount_due && isOpen(f) ? '<div class="amt">' + gbp(f.amount_due) + ' due</div>' : f.paid_amount ? '<div class="amt">' + gbp(f.paid_amount) + " paid</div>" : "") +
+        '<div class="f-btns">' +
+        (isOpen(f) ? '<button class="btn primary f-letter">New letter</button><button class="btn f-paid">Mark paid</button>' : '<button class="btn f-letter">Add letter</button><button class="btn f-reopen">Reopen</button>') +
+        (form || f.stage === "order_recovery" || f.stage === "warrant" ? '<button class="btn f-form">Court forms</button>' : "") +
+        '<button class="btn f-edit">Edit details</button></div></div>' +
+        '<div class="card"><h3 style="margin-top:0">Progress</h3><div class="f-tl">' + STAGES.map(function (s, i) {
+          return '<div class="s ' + (i < idx ? "done" : i === idx ? "now" : "") + '">' + s[2] + "</div>"; }).join("") + "</div>" +
+        (f.status === "challenging" ? '<p class="hint" style="margin:10px 0 0">You\'re challenging this fine.</p>' : "") + "</div>" +
+        '<div class="card"><h3 style="margin-top:0">Details</h3>' +
+        kv("Vehicle", f.vrm) + kv("Type", S.kinds[f.kind] || f.kind) + kv("Contravention", f.contravention) + kv("Where", f.location) +
+        kv("When", [d8(f.offence_date), f.offence_time].filter(Boolean).join(" at ")) + kv("Stage", stageName(f.stage)) + kv("Status", STATUS[f.status]) +
+        (f.discount_amount && f.stage === "pcn" ? kv("Discount", gbp(f.discount_amount) + (f.discount_until ? " until " + d8(f.discount_until) : "")) : "") +
+        kv("Court form", form ? form + (f.stage === "order_recovery" || f.stage === "warrant" ? "" : " (only once there's a court order)") : "None — not a TEC fine") +
+        "</div>" +
+        '<div class="card"><h3 style="margin-top:0">Driver &amp; cost</h3>' +
+        kv("Driver", f.driver_name || "Not set") +
+        '<div class="f-seg f-rc" style="margin-top:10px"><button data-rc="company" class="' + (f.recharge !== "driver" ? "on" : "") + '">Company cost</button><button data-rc="driver" class="' + (f.recharge === "driver" ? "on" : "") + '">Recharge driver</button></div>' +
+        '<div class="btnrow" style="margin-top:10px"><button class="btn small f-driver">' + (f.driver_name ? "Change driver" : "Set driver") + "</button></div></div>" +
+        '<div class="card"><h3 style="margin-top:0">Letters</h3>' + ((f.letters || []).length ? '<div class="f-lets">' + f.letters.slice().reverse().map(function (l) {
+          var isPdf = /\.pdf$/i.test(l.path || "");
+          return '<a href="' + esc(l.url || "#") + '" target="_blank" rel="noopener" style="' + (l.url && !isPdf ? "background-image:url('" + esc(l.url) + "')" : "") + '">' + (isPdf ? "PDF · " : "") + esc(dt(l.at)) + "</a>";
+        }).join("") + "</div>" : '<p class="hint" style="margin:0">No letters saved yet.</p>') + "</div>" +
+        (f.notes ? '<div class="card"><h3 style="margin-top:0">Notes</h3><p style="margin:0;white-space:pre-wrap">' + esc(f.notes) + "</p></div>" : "") +
+        '<div class="card"><h3 style="margin-top:0">History</h3><div class="f-hl">' + hist.map(function (h) {
+          return '<div class="f-hist">' + esc(h.what) + "<small>" + esc(dt(h.at)) + (h.by ? " · " + esc(h.by) : "") + "</small></div>"; }).join("") + "</div>" +
+        (hist.length > 3 ? '<button class="f-more f-hmore">See all ' + hist.length + "</button>" : "") + "</div>" +
+        '<button class="f-del">Delete this fine</button>';
+      var hl = el.querySelector(".f-hl"), rows = hl.querySelectorAll(".f-hist");
+      for (var i = 3; i < rows.length; i++) rows[i].hidden = true;
+      var hm = el.querySelector(".f-hmore"); if (hm) hm.onclick = function () { for (var j = 3; j < rows.length; j++) rows[j].hidden = false; hm.remove(); };
+      el.querySelector(".f-back").onclick = function () { S.open = null; draw(); };
+      el.querySelector(".f-letter").onclick = function () { addFlow(f); };
+      var pd = el.querySelector(".f-paid"); if (pd) pd.onclick = function () { paid(f); };
+      var ro = el.querySelector(".f-reopen"); if (ro) ro.onclick = function () { quickSave(f, { status: "open" }); };
+      var fm = el.querySelector(".f-form"); if (fm) fm.onclick = function () { forms(f); };
+      el.querySelector(".f-edit").onclick = function () { edit(f, null); };
+      el.querySelector(".f-driver").onclick = function () { driver(f); };
+      Array.prototype.forEach.call(el.querySelectorAll("[data-rc]"), function (b) { b.onclick = function () { if (b.getAttribute("data-rc") !== (f.recharge || "company")) quickSave(f, { recharge: b.getAttribute("data-rc") }); }; });
+      el.querySelector(".f-del").onclick = function () {
+        var ov = overlay(head("Delete this fine?") + '<p class="hint" style="margin-top:0">' + esc(f.pcn) + ' and its letters will be removed for good. Only do this for a fine added by mistake — for a paid or cancelled fine, mark it instead.</p><div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Keep it</button><button class="btn primary f-go" style="background:#B3261E;border-color:#B3261E">Delete</button></div>');
+        ov.q(".f-go").onclick = function () { var b = this; b.disabled = true; call({ action: "delete", id: f.id }).then(function () { S.fines = S.fines.filter(function (x) { return x.id !== f.id; }); S.open = null; ov.close(); draw(); }).catch(function (e) { ov.err(e.message); b.disabled = false; }); };
+      };
+    }
+    function kv(k, v) { return v ? '<div class="f-kv"><span>' + esc(k) + "</span><span>" + esc(v) + "</span></div>" : ""; }
+    function quickSave(f, changes, extra) {
+      var body = { action: "save", fine: Object.assign({ id: f.id }, changes) };
+      if (extra) Object.assign(body, extra);
+      return call(body).then(function (r) { upsert(r.fine); draw(); return r; }).catch(function (e) { alert(e.message); throw e; });
+    }
+
+    // ---------- add a fine / a new letter ----------
+    function addFlow(existing) {
+      var files = [];
+      var ov = overlay(head(existing ? "New letter — " + existing.pcn : "Add a fine") +
+        '<div class="f-step1"><div class="f-drop">Take a photo of each page of the letter, or choose a PDF from an email.' +
+        '<button class="btn primary f-cam">Take photo</button><button class="btn f-pick" style="margin-top:8px">Choose photos or PDF</button>' +
+        '<input type="file" accept="image/*" capture="environment" class="f-in-cam" hidden><input type="file" accept="image/*,application/pdf" multiple class="f-in-pick" hidden></div>' +
+        '<div class="f-thumbs"></div><div class="f-err" hidden></div>' +
+        '<div class="f-actions"><button class="btn f-manual">Type it in</button><button class="btn primary f-read" disabled>Read letter</button></div></div>');
+      function thumbs() {
+        ov.q(".f-thumbs").innerHTML = files.map(function (s) { return /^data:application\/pdf/.test(s) ? "<span>PDF</span>" : '<span style="background-image:url(' + s + ')"></span>'; }).join("");
+        ov.q(".f-read").disabled = !files.length;
+        ov.q(".f-cam").textContent = files.length ? "Add another page" : "Take photo";
+      }
+      [".f-in-cam", ".f-in-pick"].forEach(function (sel) {
+        var inp = ov.q(sel);
+        inp.onchange = function () {
+          if (!inp.files.length) return;
+          ov.err("");
+          readFiles(inp.files).then(function (arr) { files = files.concat(arr).slice(0, 4); thumbs(); inp.value = ""; }).catch(function (e) { ov.err(e.message); });
+        };
+      });
+      ov.q(".f-cam").onclick = function () { ov.q(".f-in-cam").click(); };
+      ov.q(".f-pick").onclick = function () { ov.q(".f-in-pick").click(); };
+      ov.q(".f-manual").onclick = function () { ov.close(); edit(existing, existing ? null : { letters: files }); };
+      ov.q(".f-read").onclick = function () {
+        ov.q(".overlaycard").innerHTML = head("Reading the letter…") + '<div class="f-spin"></div><p class="hint" style="text-align:center">Wiz is reading the PCN, amounts and dates.</p>';
+        call({ action: "read", images: files }).then(function (r) {
+          ov.close();
+          var L = r.letter;
+          if (L.not_a_fine) { alert("That doesn't look like a fine letter. You can still type it in."); edit(existing, { letters: files }); return; }
+          var target = existing || (r.match ? byId(r.match.id) : null);
+          if (existing && L.pcn && existing.pcn && L.pcn !== existing.pcn) {
+            if (!confirm("This letter is for PCN " + L.pcn + ", not " + existing.pcn + ". Save it as a separate fine instead?")) return;
+            target = r.match ? byId(r.match.id) : null;
+          }
+          var draft = Object.assign({}, L);
+          if (!target) {
+            if (r.vehicle && r.vehicle.driver_name) { draft.driver_id = r.vehicle.driver_id; draft.driver_name = r.vehicle.driver_name; }
+            else if (r.onJobs && r.onJobs.length === 1) { draft.driver_id = r.onJobs[0].id; draft.driver_name = r.onJobs[0].name; }
+          }
+          edit(target, { letters: files, summary: L.summary, draft: draft, onJobs: r.onJobs, update: !!target, matched: !existing && !!target });
+        }).catch(function (e) { ov.close(); alert(e.message); });
+      };
+    }
+
+    // review / edit form (also used for new letters on an existing fine)
+    function edit(f, opt) {
+      opt = opt || {};
+      var base = Object.assign({ stage: "pcn", status: "open", kind: "parking", recharge: "company" }, f || {});
+      var v = Object.assign({}, base, opt.draft || {});
+      if (opt.update && f) {
+        // keep what we know, take the new letter's stage/amounts/dates
+        ["pcn", "issuer", "vrm", "contravention", "location", "offence_date", "offence_time", "kind", "london", "driver_id", "driver_name"].forEach(function (k) { if (!opt.draft[k] && base[k]) v[k] = base[k]; });
+        if (["paid", "cancelled", "closed"].indexOf(base.status) < 0) v.status = base.status === "challenging" && opt.draft.stage === base.stage ? "challenging" : "open";
+      }
+      function opts(list, cur) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(cur || "") === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join(""); }
+      var kinds = Object.keys(S.kinds).map(function (k) { return [k, S.kinds[k]]; });
+      var title = opt.update ? (opt.matched ? "Update for " + v.pcn : "New letter — " + v.pcn) : f ? "Edit " + f.pcn : "Check and save";
+      var ov = overlay(head(title) +
+        (opt.matched ? '<div class="f-note ok">This PCN is already on the system — the letter will be added to it as an update.</div>' : "") +
+        (opt.summary ? '<div class="f-note">' + esc(opt.summary) + "</div>" : "") +
+        (opt.draft && !opt.update ? '<p class="hint" style="margin:10px 0 0">Wiz filled this in from the letter — check the numbers, then save.</p>' : "") +
+        '<div class="f-two"><div><label>PCN number</label><input class="i-pcn" value="' + esc(v.pcn) + '" autocapitalize="characters"></div><div><label>Vehicle reg</label><input class="i-vrm" value="' + esc(v.vrm) + '" autocapitalize="characters"></div></div>' +
+        '<label>Issued by</label><input class="i-issuer" value="' + esc(v.issuer) + '" placeholder="e.g. Waltham Forest, TfL">' +
+        '<div class="f-two"><div><label>Stage</label><select class="i-stage">' + opts(STAGES.map(function (s) { return [s[0], s[1]]; }).concat([["enforcement", "Enforcement agent"]]), v.stage) + '</select></div>' +
+        '<div><label>Type</label><select class="i-kind">' + opts(kinds, v.kind) + "</select></div></div>" +
+        '<div class="f-two"><div><label>Amount due now (£)</label><input class="i-amt" inputmode="decimal" value="' + esc(v.amount_due == null ? "" : v.amount_due) + '"></div>' +
+        '<div><label>Pay / respond by</label><input type="date" class="i-resp" value="' + esc(v.respond_by || "") + '"></div></div>' +
+        '<div class="f-two"><div><label>Discount (£)</label><input class="i-disc" inputmode="decimal" value="' + esc(v.discount_amount == null ? "" : v.discount_amount) + '"></div>' +
+        '<div><label>Discount until</label><input type="date" class="i-discu" value="' + esc(v.discount_until || "") + '"></div></div>' +
+        '<details' + (f && !opt.update ? " open" : "") + '><summary>More details</summary>' +
+        '<label>Date of the letter</label><input type="date" class="i-ld" value="' + esc(v.letter_date || "") + '">' +
+        '<div class="f-two"><div><label>Date of offence</label><input type="date" class="i-od" value="' + esc(v.offence_date || "") + '"></div><div><label>Time</label><input type="time" class="i-ot" value="' + esc(v.offence_time || "") + '"></div></div>' +
+        '<label>Where</label><input class="i-loc" value="' + esc(v.location) + '">' +
+        '<label>Contravention</label><input class="i-con" value="' + esc(v.contravention) + '">' +
+        '<div class="f-two"><div><label>Full charge (£)</label><input class="i-full" inputmode="decimal" value="' + esc(v.full_amount == null ? "" : v.full_amount) + '"></div><div><label>Status</label><select class="i-status">' + opts(Object.keys(STATUS).map(function (k) { return [k, STATUS[k]]; }), v.status) + "</select></div></div>" +
+        '<label>Notes</label><textarea class="i-notes" rows="3">' + esc(v.notes || "") + "</textarea></details>" +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Cancel</button><button class="btn primary f-save">Save</button></div>');
+      if (!f && !opt.update) setTimeout(function () { var p = ov.q(".i-pcn"); if (!p.value) p.focus(); }, 60);
+      ov.q(".f-save").onclick = function () {
+        var b = this, g = function (s) { return ov.q(s).value.trim(); };
+        var fine = {
+          pcn: g(".i-pcn"), vrm: g(".i-vrm"), issuer: g(".i-issuer"), stage: g(".i-stage"), kind: g(".i-kind"), amount_due: g(".i-amt"),
+          respond_by: g(".i-resp"), discount_amount: g(".i-disc"), discount_until: g(".i-discu"), letter_date: g(".i-ld"), offence_date: g(".i-od"),
+          offence_time: g(".i-ot"), location: g(".i-loc"), contravention: g(".i-con"), full_amount: g(".i-full"), status: g(".i-status"), notes: g(".i-notes"),
+        };
+        if (v.london !== undefined && v.london !== null) fine.london = v.london;
+        if (v.tec_case) fine.tec_case = v.tec_case;
+        if (!f && v.driver_name) { fine.driver_id = v.driver_id || ""; fine.driver_name = v.driver_name; }
+        if (!fine.pcn) { ov.err("Add the PCN number."); return; }
+        if (f) fine.id = f.id;
+        b.disabled = true; b.textContent = "Saving…"; ov.err("");
+        call({ action: "save", fine: fine, letters: opt.letters || [], summary: opt.summary || "" }).then(function (r) {
+          upsert(r.fine); ov.close(); S.open = r.fine.id; draw();
+          if (!f && !r.fine.driver_name && (opt.onJobs || []).length > 1) driver(r.fine, opt.onJobs);
+        }).catch(function (e) { ov.err(e.message); b.disabled = false; b.textContent = "Save"; });
+      };
+    }
+
+    function paid(f) {
+      var ov = overlay(head("Mark as paid") +
+        '<div class="f-two"><div><label>Amount paid (£)</label><input class="i-amt" inputmode="decimal" value="' + esc(f.amount_due == null ? "" : f.amount_due) + '"></div>' +
+        '<div><label>Date paid</label><input type="date" class="i-d" value="' + S.today + '"></div></div>' +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Cancel</button><button class="btn primary f-go">Mark paid</button></div>');
+      ov.q(".f-go").onclick = function () {
+        var b = this; b.disabled = true;
+        quickSave(f, { status: "paid", paid_amount: ov.q(".i-amt").value.trim(), paid_on: ov.q(".i-d").value }).then(function () { ov.close(); }).catch(function () { b.disabled = false; });
+      };
+    }
+
+    function driver(f, onJobs) {
+      var v = S.vehicles.filter(function (x) { return x.vrm && f.vrm && x.vrm === f.vrm; })[0];
+      var ov = overlay(head("Who was driving?") + '<p class="hint" style="margin-top:0">' + esc(f.vrm || "") + (f.offence_date ? " on " + d8(f.offence_date) : "") + (f.offence_time ? " at " + esc(f.offence_time) : "") + '</p><div class="f-sugg"><p class="hint">Checking jobs that day…</p></div>' +
+        '<label>Driver</label><select class="i-drv"><option value="">Not set</option>' + S.team.map(function (t) { return '<option value="' + t.id + '"' + (f.driver_id === t.id ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("") + '<option value="_other">Someone else…</option></select>' +
+        '<input class="i-oth" placeholder="Name" hidden style="margin-top:8px" value="' + esc(f.driver_id ? "" : f.driver_name || "") + '">' +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Cancel</button><button class="btn primary f-go">Save</button></div>');
+      var sel = ov.q(".i-drv"), oth = ov.q(".i-oth");
+      if (!f.driver_id && f.driver_name) { sel.value = "_other"; oth.hidden = false; }
+      sel.onchange = function () { oth.hidden = sel.value !== "_other"; };
+      function sugg(list) {
+        var h = "";
+        if (v && v.driver_name) h += '<div class="f-opt" data-id="' + esc(v.driver_id) + '" data-n="' + esc(v.driver_name) + '"><span><b>' + esc(v.driver_name) + "</b>Usually drives " + esc(v.vrm) + "</span></div>";
+        (list || []).forEach(function (x) { if (!v || x.id !== v.driver_id) h += '<div class="f-opt" data-id="' + esc(x.id) + '" data-n="' + esc(x.name) + '"><span><b>' + esc(x.name) + "</b>On " + esc(x.jobs.slice(0, 2).join(", ")) + "</span></div>"; });
+        ov.q(".f-sugg").innerHTML = h || '<p class="hint" style="margin:0">No one was booked on a job that day — pick from the list.</p>';
+        Array.prototype.forEach.call(ov.querySelectorAll(".f-sugg .f-opt"), function (o) { o.onclick = function () { sel.value = o.getAttribute("data-id") || "_other"; if (sel.value === "_other") { oth.hidden = false; oth.value = o.getAttribute("data-n"); } else oth.hidden = true; Array.prototype.forEach.call(ov.querySelectorAll(".f-sugg .f-opt"), function (x) { x.classList.toggle("on", x === o); }); }; });
+      }
+      if (onJobs) sugg(onJobs); else if (f.offence_date) call({ action: "drivers", date: f.offence_date }).then(function (r) { sugg(r.onJobs); }).catch(function () { sugg([]); }); else sugg([]);
+      ov.q(".f-go").onclick = function () {
+        var b = this, id = sel.value, name = id === "_other" ? oth.value.trim() : id ? (S.team.filter(function (t) { return t.id === id; })[0] || {}).name : "";
+        b.disabled = true;
+        quickSave(f, { driver_id: id === "_other" ? "" : id, driver_name: name || "" }).then(function () { ov.close(); }).catch(function () { b.disabled = false; });
+      };
+    }
+
+    // ---------- court forms ----------
+    function forms(f) {
+      var main = tecForm(f);
+      var me = S.settings || {};
+      var late = f.next_deadline && days(f.next_deadline, S.today) < 0 && (f.stage === "order_recovery" || f.stage === "warrant" || f.stage === "enforcement");
+      if (!main) {
+        overlay(head("Court forms") + '<div class="f-note">' + esc(S.kinds[f.kind] || "This type of fine") + " isn't handled by the Traffic Enforcement Centre, so there's no TE13 / PE3 for it. " +
+          (f.kind === "police" ? "Police fines go through the court named on the notice." : f.kind === "private" ? "Private parking charges are appealed to the company, then POPLA or the IAS." : "Follow the instructions on the letter.") + '</div><div class="f-actions"><button class="btn primary f-x">OK</button></div>');
+        return;
+      }
+      var G = S.grounds[main] || {};
+      var ov = overlay(head("Court forms — " + f.pcn) +
+        (f.stage !== "order_recovery" && f.stage !== "warrant" && f.stage !== "enforcement" ? '<div class="f-note warn">These forms are only used once the Traffic Enforcement Centre has sent an <b>Order for Recovery</b>. At this stage, pay or challenge it with ' + esc(f.issuer || "the issuer") + " directly.</div>" : "") +
+        (!me.first || !me.last ? '<div class="f-note warn">Add your full name in Settings first — it goes on the form. <a href="#" class="f-set">Open Settings</a></div>' : "") +
+        '<label>Form</label><div class="f-seg f-which"><button data-w="' + main + '" class="on">' + main + (main === "TE13" ? " · witness statement" : " · statutory declaration") + '</button><button data-w="TE14">TE14 · late</button></div>' +
+        '<div class="f-main"><label>Your ground (pick one)</label>' + Object.keys(G).map(function (k) {
+          return '<label class="f-opt" style="text-transform:none;letter-spacing:0;font-weight:500;color:#1F2A36;margin:8px 0 0"><input type="radio" name="g" value="' + k + '"><span><b>' + k + "</b>" + esc(G[k]) + "</span></label>"; }).join("") +
+        (main === "TE13" ? '<div class="f-c" hidden><label>About the appeal</label><select class="i-ap"><option value="noResponse">No response to the appeal</option><option value="notDetermined">Not decided before the charge certificate</option><option value="inFavour">Decided in our favour</option></select><label>Case reference (if known)</label><input class="i-cref"></div>' +
+          '<div class="f-d" hidden><div class="f-two"><div><label>Date paid</label><input type="date" class="i-pdate" value="' + esc(f.paid_on || "") + '"></div><div><label>Paid by</label><select class="i-pby"><option value="debit">Debit card</option><option value="credit">Credit card</option><option value="cheque">Cheque</option><option value="cash">Cash</option></select></div></div><label>Receipt reference</label><input class="i-rref"></div>' : "") +
+        (late ? '<div class="f-note warn">The deadline on the court order has passed, so send <b>TE14</b> with it as well (switch to TE14 above to fill it in).</div>' : "") + "</div>" +
+        '<div class="f-late" hidden><label class="f-opt" style="text-transform:none;letter-spacing:0;font-weight:500;color:#1F2A36"><input type="checkbox" class="i-more"><span><b>Asking for more time</b>Tick if the deadline hasn\'t passed yet and you just need longer. Leave unticked if it\'s already late.</span></label>' +
+        '<label>Why it\'s late</label><textarea class="i-why" rows="4" placeholder="e.g. The order for recovery went to our old address and only reached us on 20 December."></textarea>' +
+        '<p class="hint" style="margin:6px 0 0">Explain why you couldn\'t send it in time — not why you dispute the fine. Send it together with the ' + main + ".</p></div>" +
+        '<div class="f-note">' + (main === "PE3" ? "<b>PE3 must be signed in front of a solicitor (Commissioner for Oaths), a court officer or a magistrate</b> before you send it. They may charge a small fee." : "Sign and date it by hand where shown.") +
+        ' Then email it to <b>tec@justice.gov.uk</b> or post it to the Traffic Enforcement Centre, Northampton NN1 2LH. Nothing is sent automatically. Only tick a ground that\'s true: it\'s a statement to the court.</div>' +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Close</button><button class="btn primary f-go">Fill in form</button></div>');
+      var which = main;
+      Array.prototype.forEach.call(ov.querySelectorAll(".f-which button"), function (b) {
+        b.onclick = function () { which = b.getAttribute("data-w"); Array.prototype.forEach.call(ov.querySelectorAll(".f-which button"), function (x) { x.classList.toggle("on", x === b); }); ov.q(".f-main").hidden = which === "TE14"; ov.q(".f-late").hidden = which !== "TE14"; ov.err(""); };
+      });
+      Array.prototype.forEach.call(ov.querySelectorAll('input[name="g"]'), function (r) {
+        r.onchange = function () {
+          Array.prototype.forEach.call(ov.querySelectorAll(".f-main .f-opt"), function (o) { o.classList.toggle("on", o.contains(r) && r.checked); });
+          var c = ov.q(".f-c"), d = ov.q(".f-d"); if (c) c.hidden = r.value !== "C"; if (d) d.hidden = r.value !== "D";
+        };
+      });
+      var sl = ov.q(".f-set"); if (sl) sl.onclick = function (e) { e.preventDefault(); ov.close(); settings(); };
+      ov.q(".f-go").onclick = function () {
+        var b = this, o = {};
+        if (which === "TE14") {
+          o.reasons = ov.q(".i-why").value.trim(); o.moreTime = ov.q(".i-more").checked;
+          if (!o.reasons) { ov.err("Say why it's late — the court needs a reason."); return; }
+        } else {
+          var g = ov.querySelector('input[name="g"]:checked');
+          if (!g) { ov.err("Pick the one ground that applies."); return; }
+          o.ground = g.value;
+          if (main === "TE13" && g.value === "C") { o.appeal = ov.q(".i-ap").value; o.caseRef = ov.q(".i-cref").value.trim(); }
+          if (main === "TE13" && g.value === "D") { o.paidOn = ov.q(".i-pdate").value; o.paidBy = ov.q(".i-pby").value; o.receipt = ov.q(".i-rref").value.trim(); }
+        }
+        b.disabled = true; b.textContent = "Filling in…"; ov.err("");
+        call({ action: "form", id: f.id, form: which, options: o }).then(function (r) {
+          savePdf(r.pdf, r.filename);
+          b.disabled = false; b.textContent = "Fill in again";
+          var h = (f.history || []).concat([{ at: new Date().toISOString(), by: "", what: which + " prepared" + (o.ground ? " (ground " + o.ground + ")" : "") }]);
+          f.history = h;
+          ov.err("");
+          var ok = ov.q(".f-done"); if (!ok) { ok = document.createElement("div"); ok.className = "f-note ok f-done"; ov.q(".f-actions").before(ok); }
+          ok.innerHTML = "<b>" + esc(r.filename) + "</b> is ready. Print it, sign it" + (which === "PE3" ? " in front of the solicitor/court officer" : "") + ", then send it to tec@justice.gov.uk.";
+        }).catch(function (e) { ov.err(e.message); b.disabled = false; b.textContent = "Fill in form"; });
+      };
+    }
+
+    // ---------- settings: details for the forms + vehicles ----------
+    function settings() {
+      var s = S.settings || {}, vs = (S.vehicles || []).slice();
+      function f(k, label, ph) { return "<label>" + label + '</label><input data-k="' + k + '" value="' + esc(s[k] || "") + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : "") + ">"; }
+      var ov = overlay(head("Fines settings") +
+        '<p class="hint" style="margin-top:0">These go on the court forms. The fines are addressed to the company, so the forms are signed by an officer of the company (e.g. a director).</p>' +
+        '<div class="f-two"><div>' + f("title", "Title", "Mr") + "</div><div>" + f("first", "First name") + "</div></div>" + f("last", "Last name") + f("position", "Position", "Director") +
+        f("company", "Company name") + f("line1", "Address line 1") + f("line2", "Address line 2") + '<div class="f-two"><div>' + f("town", "Town") + "</div><div>" + f("postcode", "Postcode") + "</div></div>" + f("email", "Email for the court", "you@renowize.co.uk") +
+        '<h3 style="margin:20px 0 0">Vehicles</h3><p class="hint" style="margin:4px 0 0">Each van and who usually drives it — used to suggest the driver.</p><div class="f-vs"></div>' +
+        '<button class="btn small f-vadd" style="margin-top:10px">+ Add vehicle</button>' +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Cancel</button><button class="btn primary f-go">Save</button></div>');
+      function vdraw() {
+        ov.q(".f-vs").innerHTML = vs.map(function (v, i) {
+          return '<div class="f-vrow" data-i="' + i + '"><input class="v-r" value="' + esc(v.vrm) + '" placeholder="Reg" autocapitalize="characters" style="max-width:110px"><select class="v-d"><option value="">Usual driver…</option>' +
+            S.team.map(function (t) { return '<option value="' + t.id + '"' + (v.driver_id === t.id ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("") + '</select><button aria-label="Remove" class="v-x">×</button></div>';
+        }).join("");
+        Array.prototype.forEach.call(ov.querySelectorAll(".f-vrow"), function (r) {
+          var i = Number(r.getAttribute("data-i"));
+          r.querySelector(".v-r").oninput = function () { vs[i].vrm = this.value; };
+          r.querySelector(".v-d").onchange = function () { vs[i].driver_id = this.value; vs[i].driver_name = this.value ? (S.team.filter(function (t) { return t.id === this.value; }, this)[0] || {}).name : ""; };
+          r.querySelector(".v-x").onclick = function () { vs.splice(i, 1); vdraw(); };
+        });
+      }
+      vdraw();
+      ov.q(".f-vadd").onclick = function () { vs.push({ vrm: "", label: "", driver_id: "", driver_name: "" }); vdraw(); var all = ov.querySelectorAll(".v-r"); all[all.length - 1].focus(); };
+      ov.q(".f-go").onclick = function () {
+        var b = this, out = {};
+        Array.prototype.forEach.call(ov.querySelectorAll("[data-k]"), function (i) { out[i.getAttribute("data-k")] = i.value.trim(); });
+        out.county = s.county || ""; out.country = s.country || "United Kingdom";
+        b.disabled = true; ov.err("");
+        Promise.all([call({ action: "settings", settings: out }), call({ action: "vehicles", vehicles: vs })]).then(function (r) {
+          S.settings = r[0].settings; S.vehicles = r[1].vehicles; ov.close();
+        }).catch(function (e) { ov.err(e.message); b.disabled = false; });
+      };
+    }
+
+    load();
+  }
+
+  function scan() {
+    var els = document.querySelectorAll(".rz-fines:not([data-ready])");
+    for (var i = 0; i < els.length; i++) { els[i].setAttribute("data-ready", "1"); mount(els[i]); }
+  }
+  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+  scan();
+})();
