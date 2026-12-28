@@ -179,3 +179,11 @@ html body .dashcard.alert .dash-alert-dot{background:var(--rz-clay)}
 .rz-kpis .k.hero .l{color:#9FB0C6}.rz-kpis .k.hero .s{color:#C9D4E2}
 .rz-kpis .k.hero b{font-size:1.9rem}
 .rz-brand,.rz-me,.rz-crumb,.rz-view,.rz-board,.rz-jobside,.rz-sect{display:none}
+
+/* Top of the screen on phones: the strip behind the clock / Safari bar is navy like the header, not a faded white.
+   iPhone Safari tints its bars from the page background, so the page itself is navy and the content area is cream. */
+html:root{background:#1E3A5C !important}
+html:root body{background:var(--rz-ground) !important;min-height:100vh;min-height:100dvh}
+@media (max-width:1023px){
+  html body .hdr{background:#1E3A5C !important;background-image:none !important;box-shadow:0 1px 0 rgba(255,255,255,.06),0 6px 18px rgba(20,33,61,.12) !important;border-bottom:0 !important}
+}
