@@ -110,6 +110,9 @@
     ".f-stage.pill{background:#EAF0F7;color:#3E6FA5}.f-stage.s-nto{background:#F6EDD9;color:#7A5A0C}.f-stage.s-cc{background:#FCEFE3;color:#9A4A12}.f-stage.s-court{background:#FBE9E7;color:#A4281D}" +
     ".f-stage.s-bailiff{background:#F3E1F0;color:#7B2A6B}.f-stage.s-rej{background:#E9ECF0;color:#1E3A5C}.f-stage.s-done{background:#E6F2EA;color:#2E7D4F}" +
     ".rz-fines .f-th{display:none}" +
+    ".f-ov .sig-box{margin-top:10px}.f-ov .sig-c{display:block;width:100%;height:160px;border:1.5px dashed #C9C2B4;border-radius:14px;background:#fff;touch-action:none;cursor:crosshair}" +
+    ".f-ov .sig-bar{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--rz-muted,#5A6573);margin-top:4px}.f-ov .sig-clear{border:0;background:none;color:var(--rz-clay,#C2693F);font-weight:700;cursor:pointer;font-family:inherit}" +
+    ".f-ov .sig-h{margin:20px 0 6px;font-size:1rem}.f-ov .sig-list{margin:4px 0 0;padding-left:18px;font-size:.86rem;line-height:1.6;max-height:140px;overflow:auto}.f-ov .s-decl,.f-ov .s-wit{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;min-height:0;flex:0 0 20px;margin:2px 0 0}" +
     ".rz-fines .f-tools{flex-wrap:wrap}.rz-fines .f-tools .btn{flex:1 1 0;min-width:0;padding:0 10px}" +
     ".rz-fines .f-mrow{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid #F0ECE4;cursor:pointer}.rz-fines .f-mrow:first-child{border-top:0}.rz-fines .f-mrow:hover{background:var(--rz-ground,#F7F5F0)}" +
     ".rz-fines .f-mrow.sm{padding:10px 0}.rz-fines .f-mrow .dir{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:#E7EDF4;color:#1E3A5C}.rz-fines .f-mrow .dir.out{background:#FBF1EB;color:#C2693F}" +
@@ -332,6 +335,13 @@
         return r;
       });
     }
+    function scall(b) {
+      b.token = token;
+      return window.__rzInvoke("finessign", b).then(function (r) {
+        if (!r || !r.success) { if (r && r.relogin) { window.__rzRelogin(el, "Fines"); } throw new Error((r && r.error) || "Couldn't reach the server."); }
+        return r;
+      });
+    }
     function loadMail(then) {
       return mcall({ action: "list" }).then(function (r) { S.mail = r.mail || []; S.unread = r.unread || 0; S.mailAt = r.last_check; if (then) then(); }).catch(function () {});
     }
@@ -490,7 +500,7 @@
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" + (up.lastErr ? '<br><span style="color:#A4281D">' + esc(up.lastErr) + "</span>" : "") : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:#5A6573") + '">' + (i.pdf ? "PDF" : "") + "</span>"; }).join("") + "</div>" : "") +
-        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 49</p>' +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 50</p>' +
         (up.sortAt && !up.busy && !mine.some(function (i) { return i.state !== "ok"; }) ? '<p class="hint" style="margin:10px 0 0">All uploaded ✓ Sorting starts by itself in a few seconds — or tap below.</p>' : "") +
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort " + (up.sortAt ? "now" : "these " + inBatch + " pages") + "</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
@@ -1049,7 +1059,13 @@
         '<div class="card"><h3>Reason it\'s late (TE14)</h3><textarea class="c-why" rows="6">' + esc(me.reasons) + '</textarea><div class="f-btnrow"><button class="btn ghost small c-reset">Reset to the standard wording</button><button class="btn ghost small c-save">Save wording</button></div>' +
         '<p class="hint" style="margin:8px 0 0">Ground on the TE13: <b>A — we did not receive the Notice to Owner</b>. Only send it for fines where that\'s true.</p></div>' +
         '<div class="card"><h3>Can be emailed now (TE13 + TE14) · ' + te13.length + "</h3>" + (te13.length ? te13.map(function (f) { return row(f, true); }).join("") : '<p class="hint" style="margin:0">None.</p>') + "</div>" +
-        (pe3.length ? '<div class="card"><h3>Need swearing first (PE3 + TE14) · ' + pe3.length + '</h3><p class="hint" style="margin:0 0 6px">London moving traffic, congestion, ULEZ and tunnel fines. Print the PDFs, sign the PE3 in front of a solicitor or a court officer, then email the scan to tec@justice.gov.uk.</p>' + pe3.map(function (f) { return row(f, false); }).join("") + "</div>" : "") +
+        (pe3.length ? '<div class="card"><h3>Sign with a solicitor (PE3 + TE14) · ' + pe3.length + '</h3><p class="hint" style="margin:0 0 6px">London moving traffic, congestion, ULEZ and tunnel fines. These are statutory declarations: sign them in the app <b>with the solicitor next to you</b> (or a court officer / magistrate). Both signatures go onto the official PE3, then send it from here.</p>' +
+          pe3.map(function (f) { var sw = (f.forms || []).filter(function (x) { return x.sworn; }).pop(), st = sent(f);
+            return '<label class="f-crow' + (st ? " done" : "") + '">' + (!st ? '<input type="checkbox" class="p-pick" data-id="' + f.id + '"' + (S.ppick && S.ppick[f.id] === false ? "" : " checked") + ">" : '<span class="c-sp"></span>') +
+              '<span class="c-main"><b>' + esc(f.pcn) + "</b> · " + esc(f.issuer || "") + "<br>" + plate(f.vrm) + ' <span class="pill f-stage ' + stageCls(f) + '">' + esc(stageName(f.stage)) + "</span>" +
+              (st ? ' <span class="pill f-due green">Sent ' + esc(d8(String(st.at).slice(0, 10))) + "</span>" : sw ? ' <span class="pill f-due green">Signed · ' + esc(sw.witness) + "</span>" : ' <span class="pill f-due">Not signed</span>') +
+              '</span><span class="c-amt">' + gbp(f.amount_due) + "</span>" + (sw ? '<button class="btn ghost small p-dl" data-id="' + f.id + '" data-w="PE3">Signed PE3</button><button class="btn ghost small p-dl" data-id="' + f.id + '" data-w="TE14">TE14</button>' : '<button class="btn ghost small c-dl" data-id="' + f.id + '" data-f="PE3">PDFs</button>') + "</label>"; }).join("") +
+          '<div class="f-btnrow" style="margin-top:12px"><button class="btn primary p-sign"' + (miss.filter(function (m) { return m.indexOf("FINES_SMTP") < 0; }).length ? " disabled" : "") + '>Sign with solicitor</button><button class="btn ghost p-send">Send signed to the TEC</button></div><p class="hint p-res" style="margin:8px 0 0"></p></div>' : "") +
         (other.length ? '<div class="card"><h3>Not a Traffic Enforcement Centre fine · ' + other.length + "</h3>" + other.map(function (f) { return row(f, false); }).join("") + "</div>" : "") +
         '<div class="card c-send"><label class="f-opt"><input type="checkbox" class="c-ok"><span><b>I confirm the statements are true for every ticked fine</b>and I\'m authorised to sign them for ' + esc(me.company || "Renowize Ltd") + ".</span></label>" +
         '<button class="btn primary c-go" style="width:100%;margin-top:10px"' + (miss.length || !ready.length ? " disabled" : "") + ">Send to the Traffic Enforcement Centre</button><p class=\"hint c-res\" style=\"margin:8px 0 0\"></p></div>";
@@ -1068,6 +1084,31 @@
             .then(function (r) { savePdf(r.pdf, r.filename); }).catch(function (x) { alert(x.message); }).then(function () { b.disabled = false; b.textContent = "PDFs"; });
         };
       });
+      if (!S.ppick) S.ppick = {};
+      Array.prototype.forEach.call(el.querySelectorAll(".p-pick"), function (c) { c.onchange = function () { S.ppick[c.getAttribute("data-id")] = c.checked; }; });
+      Array.prototype.forEach.call(el.querySelectorAll(".p-dl"), function (b) {
+        b.onclick = function (e) { e.preventDefault(); b.disabled = true;
+          scall({ action: "file", id: b.getAttribute("data-id"), which: b.getAttribute("data-w") }).then(function (r) { savePdf(r.pdf, r.filename); }).catch(function (x) { alert(x.message); }).then(function () { b.disabled = false; }); };
+      });
+      var ps = el.querySelector(".p-sign");
+      if (ps) ps.onclick = function () {
+        var ids = pe3.filter(function (f) { return !sent(f) && S.ppick[f.id] !== false; }).map(function (f) { return f.id; });
+        if (!ids.length) { el.querySelector(".p-res").textContent = "Tick at least one fine."; return; }
+        if (why.value.trim().length < 80 || /\[/.test(why.value)) { el.querySelector(".p-res").textContent = "Finish the reason first — fill in the parts in [brackets]."; return; }
+        saveWhy().then(function () { signSession(ids.map(byId)); });
+      };
+      var pd = el.querySelector(".p-send");
+      if (pd) pd.onclick = function () {
+        var res = el.querySelector(".p-res");
+        var ids = pe3.filter(function (f) { return !sent(f) && (f.forms || []).some(function (x) { return x.sworn; }); }).map(function (f) { return f.id; });
+        if (!ids.length) { res.textContent = "Nothing signed and waiting to send."; return; }
+        if (!confirm("Email " + ids.length + " signed PE3 application" + (ids.length > 1 ? "s" : "") + " to the Traffic Enforcement Centre now?")) return;
+        pd.disabled = true; var done = [], bad = [];
+        var chunks = []; for (var i = 0; i < ids.length; i += 4) chunks.push(ids.slice(i, i + 4));
+        chunks.reduce(function (pr, ch) { return pr.then(function () { res.textContent = "Sending… " + done.length + " of " + ids.length; return scall({ action: "send", ids: ch, confirm: true }).then(function (r) { r.results.forEach(function (x) { (x.ok ? done : bad).push(x); }); }); }); }, Promise.resolve())
+          .then(function () { return call({ action: "list" }); }).then(function (r) { S.fines = r.fines || S.fines; drawCourt(); var r2 = el.querySelector(".p-res"); if (r2) r2.textContent = done.length + " sent." + (bad.length ? " Not sent: " + bad.map(function (x) { return (x.pcn || "") + " (" + x.error + ")"; }).join("; ") : ""); })
+          .catch(function (e) { res.textContent = e.message; pd.disabled = false; });
+      };
       el.querySelector(".c-go").onclick = function () {
         var b = this, res = el.querySelector(".c-res");
         var ids = ready.filter(function (f) { return S.pick[f.id] !== false; }).map(function (f) { return f.id; });
@@ -1165,6 +1206,59 @@
         mcall({ action: "send", to: ov.q(".m-to").value, cc: ov.q(".m-cc").value, subject: ov.q(".m-su").value, text: tx.value, fine_ids: o.fine_ids || [] })
           .then(function () { ov.close(); return loadMail(); }).then(function () { if (S.view === "mail") drawMail(); })
           .catch(function (e) { ov.err(e.message); b.disabled = false; });
+      };
+    }
+
+    // ---------- signing a PE3 with the solicitor present ----------
+    function sigPad(box) {
+      box.innerHTML = '<canvas class="sig-c" aria-label="Sign here with your finger or mouse"></canvas><div class="sig-bar"><span>Sign above</span><button type="button" class="sig-clear">Clear</button></div>';
+      var c = box.querySelector("canvas"), ctx = c.getContext("2d"), drawn = false, last = null;
+      function size() { var r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1; c.width = r.width * k; c.height = r.height * k; ctx.scale(k, k); ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#14213D"; }
+      setTimeout(size, 30);
+      function pt(e) { var r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+      c.addEventListener("pointerdown", function (e) { c.setPointerCapture(e.pointerId); last = pt(e); drawn = true; e.preventDefault(); });
+      c.addEventListener("pointermove", function (e) { if (!last) return; var p = pt(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; e.preventDefault(); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) { c.addEventListener(t, function () { last = null; }); });
+      box.querySelector(".sig-clear").onclick = function () { ctx.clearRect(0, 0, c.width, c.height); drawn = false; };
+      return { empty: function () { return !drawn; }, png: function () { return c.toDataURL("image/png"); } };
+    }
+    try { S.lastWitness = JSON.parse(localStorage.getItem("rzFinesWitness") || "null"); } catch (x) {}
+    function signSession(fines) {
+      var me = S.settings || {}, w = S.lastWitness || {};
+      var list = fines.map(function (f) { return "<li><b>" + esc(f.pcn) + "</b> · " + esc(f.issuer || "") + " · " + esc(f.vrm || "") + " · " + gbp(f.amount_due) + "</li>"; }).join("");
+      var ov = overlay(head("Sign with a solicitor") +
+        '<div class="f-note">Do this with the solicitor (or court officer / magistrate) <b>physically next to you</b>. You sign first, then hand them the device.</div>' +
+        '<label>Declarations being made (' + fines.length + ')</label><ul class="sig-list">' + list + "</ul>" +
+        '<p class="hint" style="margin:6px 0 0">Ground on each PE3: <b>A — we did not receive the Notice to Owner / Penalty Charge Notice</b>. Late reason as on the Court forms page.</p>' +
+        '<h3 class="sig-h">1 · ' + esc([me.first, me.last].filter(Boolean).join(" ") || "You") + " (" + esc(me.position || "Director") + ", " + esc(me.company || "Renowize Ltd") + ")</h3>" +
+        '<label class="f-opt"><input type="checkbox" class="s-decl"><span><b>I solemnly and sincerely declare</b>that the contents of each declaration listed are true, by virtue of the Statutory Declarations Act 1835, and I\'m authorised to make them for the company.</span></label>' +
+        '<div class="sig-box s-d"></div>' +
+        '<h3 class="sig-h">2 · Witness</h3>' +
+        '<div class="f-two"><div><label>First name</label><input class="w-f" value="' + esc(w.first || "") + '"></div><div><label>Last name</label><input class="w-l" value="' + esc(w.last || "") + '"></div></div>' +
+        '<label>Firm (or court)</label><input class="w-firm" value="' + esc(w.firm || "") + '">' +
+        '<label>Address line 1</label><input class="w-1" value="' + esc(w.line1 || "") + '"><label>Address line 2</label><input class="w-2" value="' + esc(w.line2 || "") + '">' +
+        '<div class="f-two"><div><label>Town</label><input class="w-t" value="' + esc(w.town || "") + '"></div><div><label>Postcode</label><input class="w-p" value="' + esc(w.postcode || "") + '" autocapitalize="characters"></div></div>' +
+        '<label>Witnessing as</label><div class="f-seg w-cap"><button class="chip on" data-c="commissioner">Solicitor / Commissioner for Oaths</button><button class="chip" data-c="officer">Court officer</button><button class="chip" data-c="jp">Magistrate</button></div>' +
+        '<label class="f-opt" style="margin-top:12px"><input type="checkbox" class="s-wit"><span><b>I witnessed these declarations</b>made in my presence today, and I sign each declaration listed above.</span></label>' +
+        '<div class="sig-box s-w"></div>' +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Cancel</button><button class="btn primary s-go">Create signed forms</button></div>');
+      var pd = sigPad(ov.q(".s-d")), pw = sigPad(ov.q(".s-w")), cap = "commissioner";
+      Array.prototype.forEach.call(ov.querySelectorAll(".w-cap .chip"), function (b) { b.onclick = function () { cap = b.getAttribute("data-c"); Array.prototype.forEach.call(ov.querySelectorAll(".w-cap .chip"), function (x) { x.classList.toggle("on", x === b); }); }; });
+      ov.q(".s-go").onclick = function () {
+        var b = this, g = function (c) { return ov.q(c).value.trim(); };
+        var wit = { first: g(".w-f"), last: g(".w-l"), firm: g(".w-firm"), line1: g(".w-1"), line2: g(".w-2"), town: g(".w-t"), postcode: g(".w-p"), capacity: cap };
+        if (!ov.q(".s-decl").checked || pd.empty()) { ov.err("You need to tick your declaration and sign in box 1."); return; }
+        if (!wit.first || !wit.last || !wit.firm || !wit.line1 || !wit.town || !wit.postcode) { ov.err("Add the witness's full name, firm and address."); return; }
+        if (!ov.q(".s-wit").checked || pw.empty()) { ov.err("The witness needs to tick their box and sign in box 2."); return; }
+        S.lastWitness = wit; try { localStorage.setItem("rzFinesWitness", JSON.stringify(wit)); } catch (x) {}
+        wit.sig = pw.png();
+        b.disabled = true; b.textContent = "Creating…";
+        scall({ action: "sign", ids: fines.map(function (f) { return f.id; }), declarant_sig: pd.png(), witness: wit, declared: true, witnessed: true, reason: (S.settings || {}).reasons })
+          .then(function (r) {
+            var ok = r.results.filter(function (x) { return x.ok; }), bad = r.results.filter(function (x) { return !x.ok; });
+            return call({ action: "list" }).then(function (l) { S.fines = l.fines || S.fines; ov.close(); drawCourt();
+              var res = el.querySelector(".p-res"); if (res) res.textContent = ok.length + " signed and saved" + (bad.length ? ". Not signed: " + bad.map(function (x) { return (x.pcn || "") + " (" + x.error + ")"; }).join("; ") : "") + ". Check a signed PDF, then tap Send."; });
+          }).catch(function (e) { ov.err(e.message); b.disabled = false; b.textContent = "Create signed forms"; });
       };
     }
     load();
