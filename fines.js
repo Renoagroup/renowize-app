@@ -12,6 +12,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function gbp(n) { return n === null || n === undefined || n === "" ? "" : "£" + (Number(n) || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function d8(s) { return s ? new Date(s + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""; }
+  function dtt(s) { if (!s) return ""; var d = new Date(s), t = new Date(); return d.toDateString() === t.toDateString() ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); }
   function dt(s) { return s ? new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""; }
   function days(a, b) { return Math.round((new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 86400000); }
   function todayStr() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -109,6 +110,15 @@
     ".f-stage.pill{background:#EAF0F7;color:#3E6FA5}.f-stage.s-nto{background:#F6EDD9;color:#7A5A0C}.f-stage.s-cc{background:#FCEFE3;color:#9A4A12}.f-stage.s-court{background:#FBE9E7;color:#A4281D}" +
     ".f-stage.s-bailiff{background:#F3E1F0;color:#7B2A6B}.f-stage.s-rej{background:#E9ECF0;color:#1E3A5C}.f-stage.s-done{background:#E6F2EA;color:#2E7D4F}" +
     ".rz-fines .f-th{display:none}" +
+    ".rz-fines .f-tools{flex-wrap:wrap}.rz-fines .f-tools .btn{flex:1 1 0;min-width:0;padding:0 10px}" +
+    ".rz-fines .f-mrow{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid #F0ECE4;cursor:pointer}.rz-fines .f-mrow:first-child{border-top:0}.rz-fines .f-mrow:hover{background:var(--rz-ground,#F7F5F0)}" +
+    ".rz-fines .f-mrow.sm{padding:10px 0}.rz-fines .f-mrow .dir{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:#E7EDF4;color:#1E3A5C}.rz-fines .f-mrow .dir.out{background:#FBF1EB;color:#C2693F}" +
+    ".rz-fines .f-mrow .mm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rz-fines .f-mrow .mt{display:flex;justify-content:space-between;gap:10px}.rz-fines .f-mrow .mt b{font-weight:600;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rz-fines .f-mrow small{color:var(--rz-muted,#5A6573);font-size:.75rem;white-space:nowrap}" +
+    ".rz-fines .f-mrow .ms{font-size:.9rem;color:var(--rz-ink,#1F2A36)}.rz-fines .f-mrow .mp{font-size:.8rem;color:var(--rz-muted,#5A6573);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rz-fines .f-mrow .mx{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}" +
+    ".rz-fines .f-mrow.unread .mt b,.rz-fines .f-mrow.unread .ms{font-weight:800}.rz-fines .f-mrow.unread .dir{background:var(--rz-navy,#1E3A5C);color:#fff}" +
+    ".f-ov .f-mhead{font-size:.85rem;color:var(--rz-muted,#5A6573);line-height:1.5;margin-bottom:10px}.f-ov .f-mhead b{color:var(--rz-ink,#1F2A36)}" +
+    ".f-ov .f-mbody{white-space:pre-wrap;font-size:.92rem;line-height:1.5;background:var(--rz-ground,#F7F5F0);border-radius:14px;padding:14px;max-height:50vh;overflow:auto;color:var(--rz-ink,#1F2A36);overflow-wrap:anywhere}" +
+    ".f-ov .f-matt{display:flex;flex-direction:column;gap:6px}.f-ov .f-matt a{color:var(--rz-navy,#1E3A5C);font-weight:600;text-decoration:none}.f-ov .f-mfines{display:flex;gap:6px;flex-wrap:wrap}" +
     ".rz-fines .f-tools{display:flex;gap:8px;margin-top:10px}.rz-fines .f-tools .btn{flex:1;margin:0}.f-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px;border-radius:999px;background:var(--rz-clay,#C2693F);color:#fff;font-size:.72rem;font-weight:700}.f-cnt.grey{background:#EFEBE3;color:#5A6573}" +
     ".rz-fines .f-steps ol{margin:8px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(--rz-ink,#1F2A36)}" +
     ".rz-fines .f-crow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #F0ECE4;font-size:.9rem;color:var(--rz-ink,#1F2A36);margin:0}.rz-fines .f-crow:first-of-type{border-top:0}.rz-fines .f-crow.done{opacity:.75}" +
@@ -315,6 +325,16 @@
     var token = window.__rzToken && window.__rzToken(uid);
     if (!token) { window.__rzRelogin(el, "Fines"); return; }
     var S = { fines: [], kinds: {}, grounds: {}, settings: {}, vehicles: [], team: [], today: todayStr(), filter: "open", stat: "", search: "", open: null, showAll: false, view: "list", imp: null };
+    function mcall(b) {
+      b.token = token;
+      return window.__rzInvoke("finesmail", b).then(function (r) {
+        if (!r || !r.success) { if (r && r.relogin) { window.__rzRelogin(el, "Fines"); } throw new Error((r && r.error) || "Couldn't reach the mailbox."); }
+        return r;
+      });
+    }
+    function loadMail(then) {
+      return mcall({ action: "list" }).then(function (r) { S.mail = r.mail || []; S.unread = r.unread || 0; S.mailAt = r.last_check; if (then) then(); }).catch(function () {});
+    }
     function call(b) {
       b.token = token;
       return window.__rzInvoke("fines", b).then(function (r) {
@@ -328,7 +348,7 @@
       el.innerHTML = '<div class="f-top"><h2>Fines</h2></div><p class="hint">Loading…</p>';
       call({ action: "list" }).then(function (r) {
         S.fines = r.fines || []; S.kinds = r.kinds || {}; S.grounds = r.grounds || {}; S.settings = r.settings || {};
-        S.vehicles = r.vehicles || []; S.team = r.team || []; S.today = r.today || todayStr(); S.drivers = r.drivers || []; S.mail = !!r.mail;
+        S.vehicles = r.vehicles || []; S.team = r.team || []; S.today = r.today || todayStr(); S.drivers = r.drivers || []; S.mailOn = !!r.mail; setTimeout(function () { loadMail(function () { if (S.view === "list" && !S.open) relist(); else if (S.view === "mail") drawMail(); }); }, 0);
         if (wantId && S.fines.some(function (f) { return f.id === wantId; })) { S.open = wantId; }
         wantId = null;
         draw();
@@ -345,7 +365,7 @@
     }
     function byId(id) { return S.fines.filter(function (f) { return f.id === id; })[0]; }
     function wide() { return window.matchMedia && window.matchMedia("(min-width: 1180px)").matches; }
-    function draw() { setTimeout(updatePill, 0); if (S.view === "court") drawCourt(); else if (S.view === "import") drawImport(); else if (S.open && byId(S.open)) { if (wide()) drawSplit(byId(S.open)); else drawFine(byId(S.open)); } else { S.open = null; drawList(); } window.scrollTo(0, 0); }
+    function draw() { setTimeout(updatePill, 0); if (S.view === "mail") drawMail(); else if (S.view === "court") drawCourt(); else if (S.view === "import") drawImport(); else if (S.open && byId(S.open)) { if (wide()) drawSplit(byId(S.open)); else drawFine(byId(S.open)); } else { S.open = null; drawList(); } window.scrollTo(0, 0); }
     // computer: the list stays on the left and the open fine shows beside it
     function drawSplit(f) {
       var root = el;
@@ -385,7 +405,7 @@
         '<button class="f-stat red' + (S.stat === "court" ? " on" : "") + '" data-stat="court"><span>At court / bailiff</span><b>' + court.length + '</b><span>TE13 / PE3 forms</span></button>' +
         '<button class="f-stat amber' + (S.stat === "week" ? " on" : "") + '" data-stat="week"><span>Due this week</span><b>' + week.length + '</b><span>next 7 days</span></button>' +
         '<button class="f-stat red' + (S.stat === "over" ? " on" : "") + '" data-stat="over"><span>Overdue</span><b>' + over.length + '</b><span>past a deadline</span></button></div>' +
-        '<div class="f-tools"><button class="btn ghost f-court">Court forms' + (court.length ? ' <span class="f-cnt">' + court.length + "</span>" : "") + '</button><button class="btn ghost f-drv">Drivers' + (S.drivers && S.drivers.length ? ' <span class="f-cnt grey">' + S.drivers.length + "</span>" : "") + "</button></div>" + importStrip() +
+        '<div class="f-tools"><button class="btn ghost f-court">Court forms' + (court.length ? ' <span class="f-cnt">' + court.length + "</span>" : "") + '</button><button class="btn ghost f-drv">Drivers' + (S.drivers && S.drivers.length ? ' <span class="f-cnt grey">' + S.drivers.length + "</span>" : "") + "</button>" + '<button class="btn ghost f-msg">Messages' + (S.unread ? ' <span class="f-cnt">' + S.unread + "</span>" : "") + "</button></div>" + importStrip() +
         (S.stat ? '<p class="hint" style="margin:10px 0 0">Showing: ' + { week: "due this week", over: "overdue", owed: "all outstanding", court: "at court or with bailiffs" }[S.stat] + ' · <a href="#" class="f-clear">show all</a></p>' :
           '<div class="f-chips">' + [["open", "Open"], ["done", "Paid & closed"], ["driver", "Recharge to driver"], ["all", "All"]].map(function (c) {
             return '<button class="chip' + (S.filter === c[0] ? " on" : "") + '" data-f="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>") +
@@ -404,6 +424,7 @@
       el.querySelector(".f-bulk").onclick = function () { S.view = "import"; draw(); };
       el.querySelector(".f-court").onclick = function () { S.view = "court"; S.open = null; draw(); };
       el.querySelector(".f-drv").onclick = function () { drivers(); };
+      el.querySelector(".f-msg").onclick = function () { S.view = "mail"; S.box = "all"; S.mailFine = null; S.open = null; draw(); };
       var strip = el.querySelector(".f-strip"); if (strip) strip.onclick = function () { S.view = "import"; draw(); };
       Array.prototype.forEach.call(el.querySelectorAll("[data-stat]"), function (b) { b.onclick = function () { var k = b.getAttribute("data-stat"); S.stat = S.stat === k ? "" : k; S.showAll = false; relist(); }; });
       Array.prototype.forEach.call(el.querySelectorAll("[data-f]"), function (b) { b.onclick = function () { S.filter = b.getAttribute("data-f"); S.showAll = false; relist(); }; });
@@ -469,7 +490,7 @@
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" + (up.lastErr ? '<br><span style="color:#A4281D">' + esc(up.lastErr) + "</span>" : "") : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:#5A6573") + '">' + (i.pdf ? "PDF" : "") + "</span>"; }).join("") + "</div>" : "") +
-        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 48</p>' +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 49</p>' +
         (up.sortAt && !up.busy && !mine.some(function (i) { return i.state !== "ok"; }) ? '<p class="hint" style="margin:10px 0 0">All uploaded ✓ Sorting starts by itself in a few seconds — or tap below.</p>' : "") +
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort " + (up.sortAt ? "now" : "these " + inBatch + " pages") + "</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
@@ -634,6 +655,8 @@
           }).join("") + "</div><small>" + esc(stageName(l.stage)) + " · " + esc(dt(l.at)) + (l.others ? " · also covers " + l.others + " other fine" + (l.others > 1 ? "s" : "") : "") + (l.amount ? " · " + gbp(l.amount) : "") + "</small></div>";
         }).join("") + "</div>" : '<p class="hint" style="margin:0">No letters saved yet.</p>') + "</div>" +
         (f.notes ? '<div class="card"><h3>Notes</h3><p style="margin:0;white-space:pre-wrap">' + esc(f.notes) + "</p></div>" : "") +
+        (function () { var ms = (Array.isArray(S.mail) ? S.mail : []).filter(function (m) { return (m.fine_ids || []).indexOf(f.id) >= 0; });
+          return ms.length ? '<div class="card"><h3>Emails · ' + ms.length + '</h3>' + ms.slice(0, 5).map(function (m) { return '<div class="f-mrow sm" data-m="' + m.id + '"><span class="dir ' + m.direction + '">' + (m.direction === "in" ? "↓" : "↑") + '</span><span class="mm"><b>' + esc(m.subject || "") + "</b><small>" + esc((m.direction === "in" ? (m.from_name || m.from_addr) : "To " + m.to_addr) + " · " + dtt(m.sent_at)) + "</small></span></div>"; }).join("") + (ms.length > 5 ? '<button class="f-more f-allm">See all ' + ms.length + "</button>" : "") + "</div>" : ""; })() +
         '<div class="card"><h3>History</h3><div class="f-hl">' + hist.map(function (h) {
           return '<div class="f-hist">' + esc(h.what) + "<small>" + esc(dt(h.at)) + (h.by ? " · " + esc(h.by) : "") + "</small></div>"; }).join("") + "</div>" +
         (hist.length > 3 ? '<button class="f-more f-hmore">See all ' + hist.length + "</button>" : "") + "</div>" +
@@ -642,6 +665,8 @@
       for (var i = 3; i < rows.length; i++) rows[i].hidden = true;
       var hm = el.querySelector(".f-hmore"); if (hm) hm.onclick = function () { for (var j = 3; j < rows.length; j++) rows[j].hidden = false; hm.remove(); };
       el.querySelector(".f-back").onclick = function () { S.open = null; draw(); };
+      Array.prototype.forEach.call(el.querySelectorAll(".f-mrow.sm"), function (r) { r.onclick = function () { openMail(r.getAttribute("data-m")); }; });
+      var am = el.querySelector(".f-allm"); if (am) am.onclick = function () { S.view = "mail"; S.box = "all"; S.mailFine = f.id; S.open = null; draw(); };
       el.querySelector(".f-letter").onclick = function () { addFlow(f); };
       var pd = el.querySelector(".f-paid"); if (pd) pd.onclick = function () { paid(f); };
       var ro = el.querySelector(".f-reopen"); if (ro) ro.onclick = function () { quickSave(f, { status: "open" }); };
@@ -1009,7 +1034,7 @@
       var ready = te13.filter(function (f) { return !sent(f); });
       var miss = [];
       if (!me.first || !me.last) miss.push("your full name"); if (!me.line1 || !me.postcode) miss.push("the company address"); if (!me.prev_address) miss.push("the previous address"); if (!me.received_on) miss.push("when you got the letters");
-      if (!S.mail) miss.push("the email password (FINES_SMTP_PASS)");
+      if (!S.mailOn) miss.push("the email password (FINES_SMTP_PASS)");
       if (!S.pick) S.pick = {};
       function row(f, can) {
         var s = sent(f);
@@ -1067,6 +1092,79 @@
           var msg = done.length + " sent." + (bad.length ? " " + bad.length + " not sent: " + bad.map(function (x) { return (x.pcn || "") + " (" + x.error + ")"; }).join("; ") : "");
           var r2 = el.querySelector(".c-res"); if (r2) r2.textContent = msg;
         }).catch(function (e) { res.textContent = e.message; b.disabled = false; });
+      };
+    }
+
+    // ---------- messages (fines@renowize.co.uk) ----------
+    function mailRow(m) {
+      var who = m.direction === "in" ? (m.from_name || m.from_addr || "") : "To " + (m.to_addr || "");
+      var fs = (m.fine_ids || []).map(byId).filter(Boolean);
+      return '<div class="f-mrow' + (m.direction === "in" && !m.is_read ? " unread" : "") + '" data-m="' + m.id + '"><span class="dir ' + m.direction + '" aria-label="' + (m.direction === "in" ? "Received" : "Sent") + '">' + (m.direction === "in" ? "↓" : "↑") + "</span>" +
+        '<span class="mm"><span class="mt"><b>' + esc(who) + "</b><small>" + esc(dtt(m.sent_at)) + "</small></span><span class=\"ms\">" + esc(m.subject || "(no subject)") + "</span>" +
+        '<span class="mp">' + esc(String(m.body || "").replace(/\s+/g, " ").slice(0, 120)) + "</span>" +
+        ((m.attachments || []).length || fs.length ? '<span class="mx">' + ((m.attachments || []).length ? '<span class="pill f-stage s-rej">📎 ' + m.attachments.length + "</span>" : "") + fs.slice(0, 3).map(function (f) { return '<span class="pill f-stage">' + esc(f.pcn_missing ? f.agent_ref || f.pcn : f.pcn) + "</span>"; }).join("") + "</span>" : "") + "</span></div>";
+    }
+    function drawMail() {
+      var all = Array.isArray(S.mail) ? S.mail : [];
+      var list = all.filter(function (m) { return (S.box === "all" || m.direction === S.box) && (!S.mailFine || (m.fine_ids || []).indexOf(S.mailFine) >= 0); });
+      var q = (S.mq || "").toLowerCase();
+      if (q) list = list.filter(function (m) { return [m.subject, m.body, m.from_addr, m.from_name, m.to_addr].join(" ").toLowerCase().indexOf(q) >= 0; });
+      var fine = S.mailFine && byId(S.mailFine);
+      el.innerHTML = '<button class="back f-back">← Fines</button><div class="f-top"><div class="f-tt"><h2>Messages</h2><p class="f-sub">fines@renowize.co.uk · checked every 10 minutes' + (S.mailAt ? " · last " + esc(dtt(S.mailAt)) : "") + '</p></div><div class="f-acts"><button class="btn ghost f-sync">Check now</button><button class="btn primary f-new">New email</button></div></div>' +
+        (fine ? '<div class="f-note">Showing emails for <b>' + esc(fine.pcn) + '</b> · <a href="#" class="f-unf">show all</a></div>' : "") +
+        '<div class="f-chips">' + [["all", "All"], ["in", "Inbox" + (S.unread ? " · " + S.unread : "")], ["out", "Sent"]].map(function (c) { return '<button class="chip' + (S.box === c[0] ? " on" : "") + '" data-b="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>" +
+        '<input class="search f-mq" placeholder="Search emails" value="' + esc(S.mq || "") + '" style="margin-top:10px">' +
+        '<div class="card" style="margin-top:12px;padding:4px 0">' + (list.length ? list.map(mailRow).join("") : '<p class="hint" style="margin:14px 16px">' + (Array.isArray(S.mail) ? "No emails here yet." : "Loading…") + "</p>") + "</div>";
+      el.querySelector(".f-back").onclick = function () { S.view = "list"; draw(); };
+      var u = el.querySelector(".f-unf"); if (u) u.onclick = function (e) { e.preventDefault(); S.mailFine = null; drawMail(); };
+      Array.prototype.forEach.call(el.querySelectorAll("[data-b]"), function (b) { b.onclick = function () { S.box = b.getAttribute("data-b"); drawMail(); }; });
+      var mq = el.querySelector(".f-mq"); mq.oninput = function () { S.mq = mq.value; var p = mq.selectionStart; drawMail(); var n = el.querySelector(".f-mq"); n.focus(); n.setSelectionRange(p, p); };
+      Array.prototype.forEach.call(el.querySelectorAll(".f-mrow"), function (r) { r.onclick = function () { openMail(r.getAttribute("data-m")); }; });
+      el.querySelector(".f-new").onclick = function () { compose({ fine_ids: S.mailFine ? [S.mailFine] : [] }); };
+      el.querySelector(".f-sync").onclick = function () {
+        var b = this; b.disabled = true; b.textContent = "Checking…";
+        mcall({ action: "sync" }).then(function () { return loadMail(); }).catch(function (e) { alert(e.message); }).then(function () { if (S.view === "mail") drawMail(); });
+      };
+    }
+    function openMail(id) {
+      var m = (S.mail || []).filter(function (x) { return x.id === id; })[0]; if (!m) return;
+      if (m.direction === "in" && !m.is_read) { m.is_read = true; S.unread = Math.max(0, (S.unread || 1) - 1); mcall({ action: "read", id: m.id }).catch(function () {}); }
+      var fs = (m.fine_ids || []).map(byId).filter(Boolean);
+      var ov = overlay(head(m.subject || "(no subject)") +
+        '<div class="f-mhead"><div><b>' + esc(m.direction === "in" ? (m.from_name ? m.from_name + " <" + m.from_addr + ">" : m.from_addr) : "fines@renowize.co.uk") + "</b></div><div>To " + esc(m.to_addr || "") + (m.cc_addr ? " · Cc " + esc(m.cc_addr) : "") + "</div><div>" + esc(dtt(m.sent_at)) + (m.sent_by ? " · sent by " + esc(m.sent_by) : "") + "</div></div>" +
+        '<div class="f-mbody">' + esc(m.body || "") + "</div>" +
+        ((m.attachments || []).length ? '<label>Attachments</label><div class="f-matt">' + m.attachments.map(function (a) { return a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">📎 ' + esc(a.name) + "</a>" : "<span>📎 " + esc(a.name) + (a.skipped ? " (too big to keep)" : "") + "</span>"; }).join("") + "</div>" : "") +
+        '<label>Linked fines</label><div class="f-mfines">' + (fs.length ? fs.map(function (f) { return '<button class="chip" data-f="' + f.id + '">' + esc(f.pcn) + (f.issuer ? " · " + esc(f.issuer) : "") + "</button>"; }).join("") : '<span class="hint">Not linked to a fine yet.</span>') + '</div><button class="btn ghost small f-link" style="margin-top:8px">+ Link to a fine</button>' +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Close</button>' + (m.direction === "in" ? '<button class="btn primary f-rep">Reply</button>' : '<button class="btn primary f-fwd">Send again / forward</button>') + "</div>");
+      Array.prototype.forEach.call(ov.querySelectorAll(".f-mfines [data-f]"), function (b) { b.onclick = function () { ov.close(); S.view = "list"; S.open = b.getAttribute("data-f"); draw(); }; });
+      ov.q(".f-link").onclick = function () {
+        pickFine("Link this email to a fine", "", null, function (f, pv) {
+          return mcall({ action: "link", id: m.id, fine_id: f.id }).then(function (r) { m.fine_ids = r.fine_ids; pv.close(); ov.close(); openMail(m.id); if (S.view === "mail") drawMail(); });
+        });
+      };
+      var rep = ov.q(".f-rep"); if (rep) rep.onclick = function () {
+        ov.close();
+        compose({ to: m.from_addr, subject: /^re:/i.test(m.subject || "") ? m.subject : "Re: " + (m.subject || ""), fine_ids: m.fine_ids || [],
+          text: "\n\n\n--- On " + dtt(m.sent_at) + ", " + (m.from_name || m.from_addr) + " wrote:\n" + String(m.body || "").split("\n").map(function (l) { return "> " + l; }).join("\n").slice(0, 6000) });
+      };
+      var fw = ov.q(".f-fwd"); if (fw) fw.onclick = function () { ov.close(); compose({ to: "", subject: m.subject, text: m.body, fine_ids: m.fine_ids || [] }); };
+    }
+    function compose(o) {
+      var me = S.settings || {};
+      var sig = "\n\n" + [me.first, me.last].filter(Boolean).join(" ") + "\n" + (me.position || "Director") + ", " + (me.company || "Renowize Ltd") + "\nfines@renowize.co.uk";
+      var ov = overlay(head("New email") +
+        '<label>To</label><input class="m-to" value="' + esc(o.to || "") + '" inputmode="email" placeholder="name@example.com">' +
+        '<label>Cc</label><input class="m-cc" inputmode="email" placeholder="optional">' +
+        '<label>Subject</label><input class="m-su" value="' + esc(o.subject || "") + '">' +
+        '<label>Message</label><textarea class="m-tx" rows="10">' + esc(o.text ? (o.text.charAt(0) === "\n" ? sig + o.text : o.text) : sig) + "</textarea>" +
+        '<p class="hint" style="margin:6px 0 0">Sent from fines@renowize.co.uk' + ((o.fine_ids || []).length ? " and saved under the linked fine." : ".") + "</p>" +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Cancel</button><button class="btn primary m-go">Send</button></div>');
+      var tx = ov.q(".m-tx"); tx.focus(); tx.setSelectionRange(0, 0);
+      ov.q(".m-go").onclick = function () {
+        var b = this; b.disabled = true; ov.err("");
+        mcall({ action: "send", to: ov.q(".m-to").value, cc: ov.q(".m-cc").value, subject: ov.q(".m-su").value, text: tx.value, fine_ids: o.fine_ids || [] })
+          .then(function () { ov.close(); return loadMail(); }).then(function () { if (S.view === "mail") drawMail(); })
+          .catch(function (e) { ov.err(e.message); b.disabled = false; });
       };
     }
     load();
