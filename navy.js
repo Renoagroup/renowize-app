@@ -220,10 +220,28 @@
     });
   }
 
+  /* ---------- computer menu: the main Manage sections as their own links ---------- */
+  var SECTIONS = [["clients", "Clients"], ["leads", "Leads"], ["fines", "Fines"], ["todo", "To-do"], ["hours", "Timesheets"], ["team", "Team & logins"], ["suppliers", "Suppliers"], ["van", "Vans"], ["qb", "QuickBooks"]];
+  function sections() {
+    var nav = document.querySelector(".nav"); if (!nav) return;
+    var g = nav.querySelector(".rz-sect");
+    if (!owner()) { if (g) g.remove(); return; }
+    if (!g) { g = document.createElement("div"); g.className = "rz-sect"; var me2 = nav.querySelector(".rz-me"); nav.insertBefore(g, me2 || null); }
+    var cur = screen(), leads = window.__rzNewLeads || 0;
+    var html = '<div class="gl">Manage</div>' + SECTIONS.map(function (x) {
+      var ic = ICONS[x[1]], b = x[0] === "leads" && leads ? '<span class="nb">' + (leads > 9 ? "9+" : leads) + "</span>" : "";
+      return '<button type="button" class="si' + (cur === x[0] ? " on" : "") + '" data-go="' + x[0] + '">' + (ic ? svg(ic[0], 18) : "") + "<span>" + esc(x[1]) + "</span>" + b + "</button>";
+    }).join("");
+    if (g.innerHTML !== html) g.innerHTML = html;
+    // the Manage button only lights up for sections that aren't listed here
+    var mb = [].filter.call(nav.querySelectorAll(".navbtn"), function (n) { return /Manage/.test(n.textContent); })[0];
+    if (mb) mb.classList.toggle("rz-off", SECTIONS.some(function (x) { return x[0] === cur; }));
+  }
+
   /* ---------- clicks on our own parts ---------- */
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-job],[data-go],.rz-view [data-v]");
-    if (!t || !t.closest(".rz-board,.rz-kpis,.rz-jobside,.rz-view")) return;
+    if (!t || !t.closest(".rz-board,.rz-kpis,.rz-jobside,.rz-view,.rz-sect")) return;
     if (t.hasAttribute("data-v")) { view = t.getAttribute("data-v"); try { localStorage.setItem("rzJobsView", view); } catch (x) {} tick(); return; }
     if (t.hasAttribute("data-job") && window.__rzOpenJob) { window.__rzOpenJob(t.getAttribute("data-job")); return; }
     if (t.hasAttribute("data-go") && window.__rzGo) { window.__rzGo(t.getAttribute("data-go")); window.scrollTo(0, 0); }
@@ -239,6 +257,7 @@
       try { jobsPage(); } catch (e) {}
       try { jobSide(); } catch (e) {}
       try { manage(); } catch (e) {}
+      try { sections(); } catch (e) {}
     });
   }
   function start() {
@@ -246,7 +265,7 @@
     new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) {
         var n = ms[i].target;
-        if (n.closest && n.closest(".rz-kpis,.rz-board,.rz-jobside,.rz-crumb,.rz-me,.rz-brand,.rz-tic")) continue;
+        if (n.closest && n.closest(".rz-kpis,.rz-board,.rz-jobside,.rz-crumb,.rz-me,.rz-brand,.rz-tic,.rz-sect")) continue;
         tick(); return;
       }
     }).observe(app, { childList: true, subtree: true, characterData: true });

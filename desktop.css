@@ -22,11 +22,11 @@
     flex-direction: column !important; justify-content: flex-start !important; align-items: stretch !important; gap: 4px !important;
     padding: 24px 16px 16px !important; background: var(--rz-navy) !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none;
   }
-  html body .nav .rz-brand { display: block; order: -3; padding: 0 12px 20px; }
+  html body .nav .rz-brand { display: block; order: -3; padding: 0 12px 16px; }
   html body .nav .rz-brand .w { font: 800 1.25rem 'Archivo', sans-serif; letter-spacing: .06em; color: #fff; }
   html body .nav .rz-brand .s { font-size: .75rem; color: #9FB0C6; margin-top: 4px; }
   html body .nav .navbtn, html body .nav.nav-owner .navbtn {
-    flex: 0 0 auto !important; max-width: none !important; width: 100%; min-height: 44px;
+    flex: 0 0 auto !important; max-width: none !important; width: 100%; min-height: 40px;
     flex-direction: row !important; justify-content: flex-start !important; align-items: center; gap: 12px !important;
     padding: 0 12px !important; border-radius: 10px; text-align: left; background: transparent;
     font: 500 .95rem 'Instrument Sans', system-ui, sans-serif !important; color: #C9D4E2 !important;
@@ -48,6 +48,14 @@
   html body .nav .navbtn.primary:hover { background: #AD5B35 !important; }
   html body .nav .navbtn.primary .navicon { width: 20px !important; height: 20px !important; flex: 0 0 20px; margin: 0 !important; background: transparent !important; }
   html body .nav .navbtn.primary .navicon .ic { width: 20px !important; height: 20px !important; }
+  html body .nav .rz-sect { display: flex; flex-direction: column; gap: 2px; order: 50; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1); }
+  html body .nav .rz-sect .gl { padding: 0 12px 6px; font: 700 .7rem 'Instrument Sans', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8EA2BB; }
+  html body .nav .rz-sect .si { display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #C9D4E2; font: 500 .9rem 'Instrument Sans', sans-serif; text-align: left; cursor: pointer; }
+  html body .nav .rz-sect .si svg { flex: 0 0 18px; margin-left: 3px; }
+  html body .nav .rz-sect .si:hover { background: rgba(255,255,255,.07); color: #fff; }
+  html body .nav .rz-sect .si.on { background: rgba(255,255,255,.13); color: #fff; font-weight: 600; }
+  html body .nav .rz-sect .nb { margin-left: auto; min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px; background: var(--rz-clay); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  html body .nav .navbtn.active.rz-off { background: transparent; color: #C9D4E2 !important; font-weight: 500 !important; }
   html body .nav .rz-me { display: flex; order: 99; margin-top: auto; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.06); color: #fff; }
   html body .nav .rz-me .av { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background: var(--rz-clay); display: flex; align-items: center; justify-content: center; font-weight: 700; }
   html body .nav .rz-me .nm { display: flex; flex-direction: column; min-width: 0; font-size: .85rem; }

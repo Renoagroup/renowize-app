@@ -178,4 +178,4 @@ html body .dashcard.alert .dash-alert-dot{background:var(--rz-clay)}
 .rz-kpis .k.hero{background:var(--rz-navy);color:#fff;grid-column:1/-1}
 .rz-kpis .k.hero .l{color:#9FB0C6}.rz-kpis .k.hero .s{color:#C9D4E2}
 .rz-kpis .k.hero b{font-size:1.9rem}
-.rz-brand,.rz-me,.rz-crumb,.rz-view,.rz-board,.rz-jobside{display:none}
+.rz-brand,.rz-me,.rz-crumb,.rz-view,.rz-board,.rz-jobside,.rz-sect{display:none}
