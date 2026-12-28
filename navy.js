@@ -206,6 +206,7 @@
     "Timesheets": ['<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>', "#E3EFE7", "#2E7D4F"],
     "Fines": ['<path d="M7 3h10v18l-5-3-5 3z"/>', "#FBE9E7", "#A4281D"],
     "QuickBooks": ['<circle cx="12" cy="12" r="9"/><path d="M9 8v8M9 8h3a2.5 2.5 0 0 1 0 5H9M15 16v-8"/>', "#E3EFE7", "#2E7D4F"],
+    "Marketing": ['<path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', "#FBEEE6", "#C2693F"],
     "Website projects": ['<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', "#EBE6F2", "#5E4B8B"]
   };
   function manage() {
@@ -221,7 +222,7 @@
   }
 
   /* ---------- computer menu: the main Manage sections as their own links ---------- */
-  var SECTIONS = [["clients", "Clients"], ["leads", "Leads"], ["fines", "Fines"], ["todo", "To-do"], ["hours", "Timesheets"], ["team", "Team & logins"], ["suppliers", "Suppliers"], ["van", "Vans"], ["qb", "QuickBooks"]];
+  var SECTIONS = [["clients", "Clients"], ["leads", "Leads"], ["marketing", "Marketing"], ["fines", "Fines"], ["todo", "To-do"], ["hours", "Timesheets"], ["team", "Team & logins"], ["suppliers", "Suppliers"], ["van", "Vans"], ["qb", "QuickBooks"]];
   function sections() {
     var nav = document.querySelector(".nav"); if (!nav) return;
     var g = nav.querySelector(".rz-sect");
@@ -230,7 +231,8 @@
     var cur = screen(), leads = window.__rzNewLeads || 0;
     var html = '<div class="gl">Manage</div>' + SECTIONS.map(function (x) {
       var ic = ICONS[x[1]], b = x[0] === "leads" && leads ? '<span class="nb">' + (leads > 9 ? "9+" : leads) + "</span>" : "";
-      return '<button type="button" class="si' + (cur === x[0] ? " on" : "") + '" data-go="' + x[0] + '">' + (ic ? svg(ic[0], 18) : "") + "<span>" + esc(x[1]) + "</span>" + b + "</button>";
+      var on = x[0] === "marketing" ? cur === "leads" && window.__rzLeadsTab === "marketing" : x[0] === "leads" ? cur === "leads" && window.__rzLeadsTab !== "marketing" : cur === x[0];
+      return '<button type="button" class="si' + (on ? " on" : "") + '" data-go="' + x[0] + '">' + (ic ? svg(ic[0], 18) : "") + "<span>" + esc(x[1]) + "</span>" + b + "</button>";
     }).join("");
     if (g.innerHTML !== html) g.innerHTML = html;
     // the Manage button only lights up for sections that aren't listed here
@@ -244,7 +246,11 @@
     if (!t || !t.closest(".rz-board,.rz-kpis,.rz-jobside,.rz-view,.rz-sect")) return;
     if (t.hasAttribute("data-v")) { view = t.getAttribute("data-v"); try { localStorage.setItem("rzJobsView", view); } catch (x) {} tick(); return; }
     if (t.hasAttribute("data-job") && window.__rzOpenJob) { window.__rzOpenJob(t.getAttribute("data-job")); return; }
-    if (t.hasAttribute("data-go") && window.__rzGo) { window.__rzGo(t.getAttribute("data-go")); window.scrollTo(0, 0); }
+    if (t.hasAttribute("data-go") && window.__rzGo) {
+      var go = t.getAttribute("data-go");
+      if (go === "marketing" || go === "leads") { try { localStorage.setItem("rzLeadsTab", go === "marketing" ? "marketing" : "website"); } catch (x) {} window.__rzLeadsTab = go === "marketing" ? "marketing" : "website"; if (window.__rzLeadsSetTab) window.__rzLeadsSetTab(window.__rzLeadsTab); go = "leads"; }
+      window.__rzGo(go); window.scrollTo(0, 0);
+    }
   });
 
   var queued = false;

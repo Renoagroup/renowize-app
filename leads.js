@@ -53,6 +53,13 @@
     ".l-ov .l-msg.out{background:#E7EDF4;margin-left:18px}.l-ov .l-msg.in{background:var(--rz-ground,#F7F5F0);margin-right:18px;border:1px solid #EDE8DE}.l-ov .l-msg small{display:block;color:var(--rz-muted,#5A6573);font-size:.72rem;margin-bottom:4px;white-space:normal}" +
     ".l-ov .l-kv a{color:var(--rz-navy,#1E3A5C);font-weight:600;text-decoration:none}.l-ov .l-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.l-ov .l-kv{font-size:.86rem;line-height:1.6;color:var(--rz-ink,#1F2A36)}.l-ov .l-kv span{color:var(--rz-muted,#5A6573)}" +
     ".l-ov textarea.l-body{min-height:220px;line-height:1.45}.l-ov .l-desc{white-space:pre-wrap;font-size:.88rem;line-height:1.5;background:var(--rz-ground,#F7F5F0);border-radius:14px;padding:12px;max-height:40vh;overflow:auto}" +
+    ".rz-lx .mk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}" +
+    ".rz-lx .mk-card{display:flex;flex-direction:column;text-align:left;background:#fff;border:0;border-radius:16px;overflow:hidden;padding:0;cursor:pointer;font:inherit;color:inherit;box-shadow:var(--rz-shadow,0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.05))}" +
+    ".rz-lx .mk-img{position:relative;display:block;width:100%;aspect-ratio:4/5;background:#14283F center/cover no-repeat}" +
+    ".rz-lx .mk-play{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:9px;background:#fff}.rz-lx .mk-play:after{content:'';position:absolute;left:11px;top:8px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #14283F}" +
+    ".rz-lx .mk-body{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}.rz-lx .mk-body b{font-size:.86rem;line-height:1.3}.rz-lx .mk-plat{font-size:.74rem;color:var(--rz-muted,#5A6573)}.rz-lx .mk-body .l-pill{align-self:flex-start}" +
+    ".rz-lx .mk-brief{margin-bottom:18px}" +
+    "@media (min-width:1024px){.rz-lx .mk-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}" +
     "@media (min-width:1024px){.rz-lx .l-stats{grid-template-columns:repeat(4,1fr)}.rz-lx .l-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.rz-lx .l-grid .l-card{margin:0}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -94,7 +101,61 @@
         tsoon: t.filter(function (x) { var d = daysTo(x.deadline); return x.status !== "ignored" && d !== null && d >= 0 && d <= 7; }).length
       };
     }
-    function setTab(t) { S.tab = t; try { localStorage.setItem("rzLeadsTab", t); } catch (e) {} draw(); }
+    function setTab(t) { S.tab = t; window.__rzLeadsTab = t; try { localStorage.setItem("rzLeadsTab", t); } catch (e) {} if (t === "marketing" && !S.mk) loadMk(); draw(); }
+    window.__rzLeadsSetTab = setTab; window.__rzLeadsTab = S.tab;
+    function loadMk() { return call({ action: "mk-list" }).then(function (r) { S.mk = r; draw(); }).catch(function (e) { S.mkErr = e.message; draw(); }); }
+    function mkWaiting() { return S.mk ? S.mk.posts.filter(function (p) { return p.status === "draft"; }).length : 0; }
+    var PLAT = { instagram: "Instagram", instagram_reels: "Reels", facebook: "Facebook", linkedin: "LinkedIn", google_business: "Google", tiktok: "TikTok", snapchat: "Snapchat" };
+    var DAYN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    function wkLabel(d) { return "Week of " + new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" }); }
+    function monday(d) { var x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); }
+    function marketing() {
+      if (!S.mk) return S.mkErr ? '<div class="l-banner">' + esc(S.mkErr) + "</div>" : '<p class="l-empty">Loading…</p>';
+      var weeks = {}, order = [];
+      S.mk.posts.forEach(function (p) { var w = monday(p.post_date); if (!weeks[w]) { weeks[w] = { posts: [], brief: null }; order.push(w); } weeks[w].posts.push(p); });
+      S.mk.briefs.forEach(function (b) { var w = monday(b.week); if (!weeks[w]) { weeks[w] = { posts: [], brief: null }; order.push(w); } weeks[w].brief = b; });
+      order.sort();
+      var con = S.mk.connected || {};
+      var h = (!con.buffer ? '<div class="l-banner">Social accounts aren\'t connected yet. Approve posts now; they\'ll go out on their dates once Buffer is connected.</div>' : "") +
+        '<p class="l-meta">5 posts a week, each going to the platforms shown. Approve a whole week at once, or open a post to change its caption or skip it. A filming brief sits under each week for whenever you can film.</p>';
+      order.forEach(function (w) {
+        var g = weeks[w], drafts = g.posts.filter(function (p) { return p.status === "draft"; });
+        h += '<h3 class="l-h">' + esc(wkLabel(w)) + (drafts.length ? '<button class="btn primary small mk-okw" data-w="' + w + '">Approve week (' + drafts.length + ")</button>" : '<span class="l-pill green">All set</span>') + "</h3>" +
+          '<div class="mk-grid">' + g.posts.map(function (p) {
+            var d = new Date(p.post_date + "T12:00:00"), stt = p.status === "approved" ? ["Approved", "green"] : p.status === "posted" ? ["Posted", "blue"] : p.status === "skipped" ? ["Skipped", "grey"] : ["To approve", "amber"];
+            return '<button class="mk-card" data-mk="' + p.id + '"><span class="mk-img" style="background-image:url(\'' + esc(p.cover_url || p.media_url) + '\')' + (p.media_type === "video" ? ';background-position:center top' : '') + '">' + (p.media_type === "video" ? '<i class="mk-play" aria-hidden="true"></i>' : "") + '</span><span class="mk-body"><b>' + DAYN[d.getDay()] + " " + d.getDate() + " · " + esc(p.title || "") + '</b><span class="mk-plat">' + p.platforms.map(function (x) { return esc(PLAT[x] || x); }).join(" · ") + '</span><span class="l-pill ' + stt[1] + '">' + stt[0] + "</span></span></button>";
+          }).join("") + "</div>" +
+          (g.brief ? briefCard(g.brief) : "");
+      });
+      return h;
+    }
+    function briefCard(b) {
+      var d = b.data || {}, st = b.status;
+      return '<div class="l-card mk-brief"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:.95rem">Filming brief: ' + esc(b.title) + "</b>" + (st === "filmed" ? '<span class="l-pill green">Filmed</span>' : st === "skipped" ? '<span class="l-pill grey">Not this week</span>' : '<span class="l-pill amber">Optional</span>') + "</div>" +
+        '<div class="l-kv" style="margin-top:6px"><span>Who</span> ' + esc(d.who || "") + " · <span>Where</span> " + esc(d.where || "") + " · <span>Length</span> " + esc(d.length || "") + "</div>" +
+        '<p style="margin:8px 0 4px;font-size:.9rem"><b>Open with:</b> ' + esc(d.hook || "") + "</p>" +
+        '<ol style="margin:4px 0;padding-left:20px;font-size:.88rem;line-height:1.5">' + (d.points || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" +
+        '<p style="margin:4px 0;font-size:.86rem"><b>Shots:</b> ' + esc((d.shots || []).join(" · ")) + "</p>" +
+        '<p style="margin:4px 0 0;font-size:.88rem"><b>End with:</b> ' + esc(d.end || "") + "</p>" +
+        '<div class="l-acts"><button class="btn ghost small mk-br" data-id="' + b.id + '" data-s="skipped">Not this week</button><button class="btn primary small mk-br" data-id="' + b.id + '" data-s="filmed">We filmed it</button></div>' +
+        '<p class="hint" style="margin:6px 0 0">Filmed it? Add the clip to the job in the app (or send it over) and it goes into the next week\'s posts.</p></div>';
+    }
+    function openMk(id) {
+      var p = S.mk.posts.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+      var d = new Date(p.post_date + "T12:00:00");
+      var ov = overlay(head(DAYN[d.getDay()] + " " + d.toLocaleDateString("en-GB", { day: "numeric", month: "long" })) +
+        (p.media_type === "video" ? '<video src="' + esc(p.media_url) + '" poster="' + esc(p.cover_url || "") + '" controls playsinline style="width:100%;max-height:60vh;border-radius:14px;background:#000"></video>' : '<img src="' + esc(p.media_url) + '" alt="' + esc(p.title || "Post") + '" style="width:100%;border-radius:14px;display:block">') +
+        '<div class="l-chips">' + p.platforms.map(function (x) { return '<span class="chip on" style="cursor:default">' + esc(PLAT[x] || x) + "</span>"; }).join("") + "</div>" +
+        '<label>Caption</label><textarea class="m-cap" rows="8">' + esc(p.caption || "") + "</textarea>" +
+        '<label>Hashtags</label><input class="m-tags" value="' + esc(p.tags || "") + '">' +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost m-skip">' + (p.status === "skipped" ? "Bring back" : "Skip") + '</button><button class="btn ghost m-save">Save</button><button class="btn primary m-ok">' + (p.status === "approved" ? "Save" : "Save & approve") + "</button></div>" +
+        '<p class="hint" style="margin:8px 0 0"><a href="' + esc(p.media_url) + '" download target="_blank" rel="noopener">Download the ' + (p.media_type === "video" ? "video" : "image") + "</a></p>");
+      function save() { return call({ action: "mk-save", id: p.id, caption: ov.q(".m-cap").value, tags: ov.q(".m-tags").value }).then(function () { p.caption = ov.q(".m-cap").value; p.tags = ov.q(".m-tags").value; }); }
+      function setSt(s2) { return call({ action: "mk-status", id: p.id, status: s2 }).then(function () { p.status = s2; }); }
+      ov.q(".m-save").onclick = function () { save().then(function () { ov.close(); draw(); }).catch(function (e) { ov.err(e.message); }); };
+      ov.q(".m-ok").onclick = function () { save().then(function () { return setSt("approved"); }).then(function () { ov.close(); draw(); }).catch(function (e) { ov.err(e.message); }); };
+      ov.q(".m-skip").onclick = function () { setSt(p.status === "skipped" ? "draft" : "skipped").then(function () { ov.close(); draw(); }).catch(function (e) { ov.err(e.message); }); };
+    }
 
     function draw() {
       root.setAttribute("data-alt", S.tab === "website" ? "0" : "1");
@@ -105,13 +166,14 @@
         '<button class="l-stat' + (c.replies ? " clay" : "") + '" data-t="messages"><b>' + c.replies + "</b><span>Replies to follow up</span></button>" +
         '<button class="l-stat' + (webCount() ? " clay" : "") + '" data-t="website"><b>' + webCount() + "</b><span>New website enquiries</span></button>" +
         '<button class="l-stat" data-t="tenders"><b>' + c.tnew + "</b><span>New tenders" + (c.tsoon ? " · " + c.tsoon + " closing this week" : "") + "</span></button></div>" +
-        '<div class="l-tabs">' + [["website", "Website", webCount()], ["prospects", "Prospects", c.drafts], ["tenders", "Tenders", c.tnew], ["messages", "Messages", c.unread]].map(function (x) {
+        '<div class="l-tabs">' + [["website", "Website", webCount()], ["prospects", "Prospects", c.drafts], ["tenders", "Tenders", c.tnew], ["messages", "Messages", c.unread], ["marketing", "Marketing", mkWaiting()]].map(function (x) {
           return '<button class="chip' + (S.tab === x[0] ? " on" : "") + '" data-tab="' + x[0] + '">' + x[1] + (x[2] ? "<i>" + x[2] + "</i>" : "") + "</button>"; }).join("") + "</div>";
       if (S.err && !S.data) h += '<div class="l-banner">' + esc(S.err) + "</div>";
       else if (!S.data && S.tab !== "website") h += '<p class="l-empty">Loading…</p>';
       else if (S.tab === "prospects") h += prospects();
       else if (S.tab === "tenders") h += tenders();
       else if (S.tab === "messages") h += messages();
+      else if (S.tab === "marketing") h += marketing();
       slot.innerHTML = h;
       wire();
     }
@@ -200,6 +262,14 @@
       var f = slot.querySelector(".l-find");
       if (f) f.onclick = function () { f.disabled = true; f.textContent = "Finding…"; call({ action: "find-now", n: 3 }).then(function (r) { if (r.note) alert(r.note); return load(); }).catch(function (x) { alert(x.message); f.disabled = false; f.textContent = "Find more now"; }); };
       var cl = slot.querySelector(".l-contacts"); if (cl) cl.onclick = contacts;
+      Array.prototype.forEach.call(slot.querySelectorAll("[data-mk]"), function (b) { b.onclick = function () { openMk(b.getAttribute("data-mk")); }; });
+      Array.prototype.forEach.call(slot.querySelectorAll(".mk-okw"), function (b) {
+        b.onclick = function () { var w = b.getAttribute("data-w"); var ids = S.mk.posts.filter(function (p) { return p.status === "draft" && monday(p.post_date) === w; }).map(function (p) { return p.id; });
+          b.disabled = true; call({ action: "mk-status", ids: ids, status: "approved" }).then(function () { S.mk.posts.forEach(function (p) { if (ids.indexOf(p.id) >= 0) p.status = "approved"; }); draw(); }).catch(function (e) { alert(e.message); b.disabled = false; }); };
+      });
+      Array.prototype.forEach.call(slot.querySelectorAll(".mk-br"), function (b) {
+        b.onclick = function () { var id = b.getAttribute("data-id"), s2 = b.getAttribute("data-s"); call({ action: "brief-status", id: id, status: s2 }).then(function () { S.mk.briefs.forEach(function (x) { if (x.id === id) x.status = s2; }); draw(); }).catch(function (e) { alert(e.message); }); };
+      });
       var tn = slot.querySelector(".l-tnow");
       if (tn) tn.onclick = function () { tn.disabled = true; tn.textContent = "Checking…"; call({ action: "tenders-now" }).then(load).catch(function (x) { alert(x.message); tn.disabled = false; tn.textContent = "Check now"; }); };
       var ck = slot.querySelector(".l-chk");
@@ -285,7 +355,7 @@
           .then(function (r) { S.data.cfg = r.cfg; ov.close(); draw(); }).catch(function (e) { ov.err(e.message); b.disabled = false; });
       };
     }
-    draw(); load();
+    draw(); load(); if (S.tab === "marketing") loadMk(); else setTimeout(loadMk, 1500);
     // the website list re-renders on its own; keep the counts fresh when the website number changes
     var lastWeb = webCount();
     var iv = setInterval(function () { if (!document.body.contains(root)) { clearInterval(iv); return; } if (webCount() !== lastWeb) { lastWeb = webCount(); draw(); } }, 1500);
