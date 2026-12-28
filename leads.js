@@ -145,9 +145,11 @@
       var hot = p.filter(function (x) { return x.status === "replied" || x.status === "interested"; });
       var live = p.filter(function (x) { return x.status === "approved" || x.status === "sent"; });
       var done = p.filter(function (x) { return ["won", "not_now", "not_interested", "no_reply", "opted_out", "bounced"].indexOf(x.status) >= 0; });
+      var ab = ["A", "B"].map(function (v) { var sent = p.filter(function (x) { return x.variant === v && x.step > 0; }), rep = sent.filter(function (x) { return ["replied", "interested", "won", "not_now"].indexOf(x.status) >= 0; }); return { v: v, n: sent.length, r: rep.length }; });
+      var abLine = ab[0].n + ab[1].n ? "<br><b>Email test:</b> " + ab.map(function (x) { return "version " + x.v + " " + x.r + " repl" + (x.r === 1 ? "y" : "ies") + " from " + x.n + (x.n ? " (" + Math.round(100 * x.r / x.n) + "%)" : ""); }).join(" · ") : "<br>Two email styles are tested side by side; reply rates show here once emails go out.";
       return setupBanner() +
         '<p class="l-meta">Sending from <b>' + esc(d.cfg.user) + "</b> · " + (s.sent_today || 0) + " of " + d.cfg.daily_cap + " sent today · Apollo " + (s.month_used || 0) + " of " + d.cfg.month_budget + " this month" +
-        (d.cfg.paused ? ' · <b style="color:#C0392B">Paused</b>' : "") + "<br>New people are added each weekday morning; approved emails go out between 8:30 and 5pm, a few at a time.</p>" +
+        (d.cfg.paused ? ' · <b style="color:#C0392B">Paused</b>' : "") + "<br>New people are added each weekday morning; approved emails go out between 8:30 and 5pm, a few at a time." + abLine + "</p>" +
         '<div class="l-bar"><button class="btn ghost small l-find">Find more now</button><button class="btn ghost small l-contacts">Contacts list (' + p.filter(function (x) { return x.email; }).length + ')</button>' + (drafts.length > 1 ? '<button class="btn primary small l-okall">Approve all ' + drafts.filter(function (x) { return x.draft_body; }).length + "</button>" : "") + "</div>" +
         '<h3 class="l-h">To approve · ' + drafts.length + "</h3>" + (drafts.length ? '<div class="l-grid">' + drafts.map(card).join("") + "</div>" : '<p class="l-empty">Nothing waiting. New drafts appear here each weekday morning.</p>') +
         (hot.length ? '<h3 class="l-h">Replies · ' + hot.length + '</h3><div class="card">' + list("hot", hot, row, 6) + "</div>" : "") +
