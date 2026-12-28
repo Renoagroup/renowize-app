@@ -287,7 +287,7 @@
       var inBatch = Math.max(openB ? (openB.counts.total || 0) : 0, okN);
       el.innerHTML = '<button class="back f-back">← Fines</button><h2>Bulk import</h2>' +
         '<div class="card"><h3 style="margin-top:0">' + (inBatch ? "This batch: " + inBatch + " page" + (inBatch === 1 ? "" : "s") : "Add pages") + '</h3>' +
-        '<p class="hint" style="margin:4px 0 0">Photograph every page <b>in order</b>, keeping each letter\'s pages together (and the back of a page if it has writing). About 100 pages per batch, then tap <b>Sort these</b>. Wiz reads them in the background, so you can close the app.</p>' +
+        '<p class="hint" style="margin:4px 0 0">Photograph the pages in <b>any order</b>, including the backs of pages that have writing on them. Wiz works out which pages belong to which letter and fine. About 100 pages per batch, then tap <b>Sort these</b>. It sorts in the background, so you can close the app.</p>' +
         '<div class="f-imp" style="margin-top:12px"><button class="btn primary f-cam">Take photo</button><button class="btn f-pick">Choose photos</button></div>' +
         '<input type="file" accept="image/*" capture="environment" class="f-in-cam" hidden><input type="file" accept="image/*,application/pdf" multiple class="f-in-pick" hidden>' +
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
