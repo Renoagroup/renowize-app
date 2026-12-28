@@ -216,20 +216,25 @@
     });
     return pdfLib;
   }
-  function splitPdf(file) {
-    return Promise.all([loadPdfLib(), file.arrayBuffer()]).then(function (r) {
-      var L = r[0];
-      return L.PDFDocument.load(r[1], { ignoreEncryption: true }).then(function (src) {
-        var n = src.getPageCount(), out = [], i = 0;
-        function next() {
-          if (i >= n) return out;
-          return L.PDFDocument.create().then(function (one) {
-            return one.copyPages(src, [i]).then(function (pg) { one.addPage(pg[0]); return one.saveAsBase64(); });
-          }).then(function (b64) { out.push("data:application/pdf;base64," + b64); i++; return next(); });
-        }
-        return next();
+  // scanned PDFs are split one page at a time as each page is uploaded, with only one PDF open at once -
+  // splitting everything up front used more memory than an iPhone allows and made it close the app
+  var pdfOpen = { file: null, doc: null, loading: null };
+  function openPdf(file) {
+    if (pdfOpen.file === file && (pdfOpen.doc || pdfOpen.loading)) return pdfOpen.doc ? Promise.resolve(pdfOpen.doc) : pdfOpen.loading;
+    pdfOpen = { file: file, doc: null, loading: null };
+    var me = pdfOpen;
+    me.loading = Promise.all([loadPdfLib(), file.arrayBuffer()]).then(function (r) {
+      return r[0].PDFDocument.load(r[1], { ignoreEncryption: true, updateMetadata: false });
+    }).then(function (doc) { me.doc = doc; me.loading = null; return doc; }, function (e) { if (pdfOpen === me) pdfOpen = { file: null, doc: null, loading: null }; throw e; });
+    return me.loading;
+  }
+  function closePdf(file) { if (pdfOpen.file === file) pdfOpen = { file: null, doc: null, loading: null }; }
+  function pdfPage(file, i) {
+    return openPdf(file).then(function (src) {
+      return window.PDFLib.PDFDocument.create().then(function (one) {
+        return one.copyPages(src, [i]).then(function (pg) { one.addPage(pg[0]); return one.saveAsBase64(); });
       });
-    });
+    }).then(function (b64) { return "data:application/pdf;base64," + b64; });
   }
 
   function mount(el) {
@@ -372,11 +377,11 @@
         '<p class="hint" style="margin:4px 0 0">Photograph the pages in <b>any order</b>, including the backs of pages that have writing on them. Wiz works out which pages belong to which letter and fine. About 100 pages per batch, then tap <b>Sort these</b>. It sorts in the background, so you can close the app.</p>' +
         '<div class="f-imp" style="margin-top:12px"><button class="btn primary f-cam">Take photo</button><button class="btn ghost f-pick">Choose photos</button></div>' +
         '<button class="btn ghost f-pdf" style="width:100%;margin-top:8px">Upload scanned PDF</button>' +
-        (up.preparing ? '<p class="hint" style="margin:10px 0 0">Splitting ' + up.preparing + " PDF" + (up.preparing > 1 ? "s" : "") + " into pages…</p>" : "") +
+        (up.preparing ? '<p class="hint" style="margin:10px 0 0">Opening ' + up.preparing + " PDF" + (up.preparing > 1 ? "s" : "") + "…</p>" : "") +
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:#5A6573") + '">' + (i.pdf ? "PDF" : "") + "</span>"; }).join("") + "</div>" : "") +
-        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 40</p>' +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 41</p>' +
         (up.sortAt && !up.busy && !mine.some(function (i) { return i.state !== "ok"; }) ? '<p class="hint" style="margin:10px 0 0">All uploaded ✓ Sorting starts by itself in a few seconds — or tap below.</p>' : "") +
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort " + (up.sortAt ? "now" : "these " + inBatch + " pages") + "</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
@@ -433,15 +438,17 @@
       }, 15000);
       if (up.redraw) up.redraw();
     }
+    // count each PDF's pages, then queue one upload per page; each page is cut out only when it's sent
     function queuePdfs(list) {
       clearTimeout(up.sortTimer); up.sortAt = 0;
       up.preparing = (up.preparing || 0) + list.length; if (up.redraw) up.redraw();
       list.reduce(function (p, f) {
-        return p.then(function () { return splitPdf(f); }).then(function (pages) {
-          pages.forEach(function (d) { up.items.push({ data: d, state: "wait", thumb: "", pdf: true }); });
-          up.preparing--; pump(); if (up.redraw) up.redraw();
+        return p.then(function () { return openPdf(f); }).then(function (doc) {
+          var n = doc.getPageCount();
+          for (var i = 0; i < n; i++) up.items.push({ pdfFile: f, page: i, state: "wait", thumb: "", pdf: true });
+          up.preparing--; if (up.redraw) up.redraw();
         }).catch(function (e) { up.preparing--; alert((f.name || "That PDF") + ": " + (e.message || "couldn't be opened")); if (up.redraw) up.redraw(); });
-      }, Promise.resolve());
+      }, Promise.resolve()).then(function () { pump(); });
     }
     function queueFiles(list) {
       clearTimeout(up.sortTimer); up.sortAt = 0;
@@ -455,12 +462,16 @@
         if (!up.batchId && up.busy > 0) break;
         var it = up.items.filter(function (i) { return i.state === "wait"; })[0];
         if (!it) break;
+        if (it.pdfFile && up.busy >= 2) break;
         it.state = "go"; up.busy++;
         (function (it) {
-          (it.data ? Promise.resolve([it.data]) : readFiles([it.file])).then(function (arr) {
+          (it.pdfFile ? pdfPage(it.pdfFile, it.page).then(function (d) { return [d]; }) : readFiles([it.file])).then(function (arr) {
             if (/^data:image/.test(arr[0])) thumbOf(arr[0], function (t) { it.thumb = t; });
             return call({ action: "import-page", batchId: up.batchId, image: arr[0] }).then(function (r) { if (!up.batchId) setBatch(r.batchId); });
-          }).then(function () { it.state = "ok"; it.file = null; it.data = null; up.lastOk = Date.now(); }, function () {
+          }).then(function () {
+            it.state = "ok"; it.file = null; up.lastOk = Date.now();
+            if (it.pdfFile) { var f = it.pdfFile; it.pdfFile = null; if (!up.items.some(function (x) { return x.pdfFile === f && x.state !== "ok"; })) closePdf(f); }
+          }, function () {
             it.tries = (it.tries || 0) + 1;
             if (it.tries < 4) { it.state = "retry"; setTimeout(function () { if (it.state === "retry") { it.state = "wait"; pump(); } }, 2500 * it.tries); }
             else it.state = "bad";
