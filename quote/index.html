@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get a free quote · Renowize Property Services</title>
+<meta name="description" content="Repairs, maintenance and refurbishment across London and the M25. Ask for a call back within the hour or a free site visit.">
+<meta name="theme-color" content="#14283F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14283F;--navy2:#1E3A5C;--clay:#C2693F;--clayd:#A9542F;--clayl:#E8875A;--ink:#1B2430;--muted:#55606E;--line:#E3E7EC;--bg:#F5F3EE}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+a{color:inherit}
+.hero{background:var(--navy);color:#fff;padding:18px 16px 28px;position:relative}
+.hero-in{max-width:1080px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top img{height:38px;width:auto;display:block}
+.top a.call{font-weight:700;font-size:.95rem;text-decoration:none;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 14px;white-space:nowrap}
+.hgrid{display:grid;grid-template-columns:1fr;gap:28px;margin-top:36px}
+h1{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(2.3rem,7vw,3.6rem);line-height:.98;letter-spacing:-.03em;margin:0}
+h1 span{color:var(--clayl)}
+.lead{font-size:1.1rem;color:#DCE6F0;margin:16px 0 0;max-width:34em}
+.ticks{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:600;font-size:.95rem}
+.ticks li{display:flex;align-items:center;gap:8px}
+.ticks svg{width:18px;height:18px;flex:0 0 18px}
+.card{background:#fff;color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 18px 50px rgba(10,20,35,.28)}
+.wrap{max-width:1080px;margin:0 auto;padding:0;position:relative}
+.offer .choice>span>span{display:flex;flex-direction:column}
+.formcard{max-width:560px}
+.step{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.card h2{font-family:Archivo,sans-serif;font-weight:800;font-size:1.45rem;letter-spacing:-.01em;margin:0 0 14px;line-height:1.15}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice>span{display:flex;flex-direction:column;gap:2px;min-height:64px;justify-content:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700;cursor:pointer;background:#fff;transition:border-color .15s,box-shadow .15s}
+.choice small{font-weight:500;color:var(--muted);font-size:.8rem}
+.choice input:checked+span{border-color:var(--navy);box-shadow:0 0 0 1.5px var(--navy) inset;background:#F3F6FA}
+.choice input:focus-visible+span{outline:3px solid var(--clayl);outline-offset:2px}
+.offer{display:grid;gap:10px;margin-top:4px}
+.offer .choice>span{flex-direction:row;align-items:center;gap:12px;min-height:66px}
+.offer .ic{flex:0 0 40px;height:40px;border-radius:12px;background:#FBEEE6;color:var(--clayd);display:flex;align-items:center;justify-content:center}
+.offer .ic svg{width:22px;height:22px}
+.offer b{display:block;font-size:1rem}
+label.f{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+input.t,textarea.t{width:100%;font:inherit;font-size:1rem;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;background:#fff;color:var(--ink)}
+input.t:focus,textarea.t:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,58,92,.15)}
+textarea.t{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--clayd);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;margin-top:18px;text-decoration:none}
+.btn:hover{background:#934826}.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid #C9D3DE;margin-top:10px}
+.small{font-size:.82rem;color:var(--muted);margin:10px 0 0;text-align:center}
+.err{color:#A4281D;font-weight:600;font-size:.9rem;margin:10px 0 0}
+.back{background:none;border:0;color:var(--navy2);font:inherit;font-weight:600;cursor:pointer;padding:0;margin:0 0 10px}
+.done{text-align:center;padding:10px 4px}
+.done .big{width:64px;height:64px;border-radius:50%;background:#E3EFE7;color:#2E7D4F;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.done .big svg{width:32px;height:32px}
+section.more{max-width:1080px;margin:0 auto;padding:34px 20px 30px}
+.trust{display:grid;grid-template-columns:1fr;gap:22px}
+.badges{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.badges img{height:58px;width:auto}
+.clients{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-top:12px}
+.clients img{height:34px;width:auto;opacity:.75;filter:grayscale(1)}
+h3{font-family:Archivo,sans-serif;font-weight:800;font-size:1.2rem;margin:0 0 6px}
+.steps{display:grid;grid-template-columns:1fr;gap:12px;margin-top:8px;padding:0;list-style:none}
+.steps li{background:#fff;border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+.steps i{font-style:normal;flex:0 0 32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.photo{border-radius:18px;overflow:hidden;aspect-ratio:3/2;background:#ddd}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 20px 110px}
+.sticky{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);z-index:5}
+.sticky a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;font-weight:800;text-decoration:none}
+.sticky .c{background:var(--navy);color:#fff}.sticky .q{background:var(--clayd);color:#fff}
+.sticky svg{width:20px;height:20px}
+@media (min-width:900px){
+  .hero{padding-bottom:70px}
+  .hgrid{grid-template-columns:minmax(0,1fr) 520px;align-items:start;gap:48px}
+  .wrap{margin-top:0;padding:0}
+  .hgrid .card{margin-bottom:-190px;position:relative;z-index:2}
+  section.more{padding-top:190px}
+  .trust{grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
+  .sticky{display:none}footer{padding-bottom:30px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="top">
+      <a href="https://renowize.co.uk" aria-label="Renowize home"><img src="img/logo-white.png" alt="Renowize Property Services" width="127" height="38"></a>
+      <a class="call" href="tel:+447838702618" data-ev="call-top">07838 702618</a>
+    </div>
+    <div class="hgrid">
+      <div>
+        <h1>Need work done? <span>We'll call you within the hour.</span></h1>
+        <p class="lead">Repairs, maintenance and refurbishment for venues, offices, landlords and homes across London and the M25. Tell us what you need in 30 seconds.</p>
+        <ul class="ticks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#E8875A" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Free site visit &amp; quote</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#E8875A" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>6-month warranty</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#E8875A" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Fully insured</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#E8875A" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Photo report on every job</li>
+        </ul>
+      </div>
+      <div class="wrap">
+        <form class="card formcard" id="qf" novalidate>
+          <!-- step 1 -->
+          <div id="s1">
+            <p class="step">Step 1 of 2</p>
+            <h2>What do you need?</h2>
+            <div class="choices" role="radiogroup" aria-label="What do you need">
+              <label class="choice"><input type="radio" name="need" value="Repair / call-out"><span>Repair or call-out<small>Leaks, power, hot water</small></span></label>
+              <label class="choice"><input type="radio" name="need" value="Refurbishment"><span>Refurbishment<small>Venue, office or home</small></span></label>
+              <label class="choice"><input type="radio" name="need" value="Ongoing maintenance"><span>Ongoing maintenance<small>One contractor for it all</small></span></label>
+              <label class="choice"><input type="radio" name="need" value="Electrics"><span>Electrics<small>Faults, sockets, lighting</small></span></label>
+              <label class="choice"><input type="radio" name="need" value="Plumbing &amp; heating"><span>Plumbing &amp; heating<small>Boilers, cylinders, leaks</small></span></label>
+              <label class="choice"><input type="radio" name="need" value="Something else"><span>Something else<small>Tell us in a line</small></span></label>
+            </div>
+            <p class="step" style="margin-top:18px">How should we get started?</p>
+            <div class="offer">
+              <label class="choice"><input type="radio" name="how" value="Call me back within the hour" checked><span><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><span><b>Call me back within the hour</b><small>Mon–Sat, 8am–6pm</small></span></span></label>
+              <label class="choice"><input type="radio" name="how" value="Book a free site visit"><span><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><span><b>Book a free site visit</b><small>We come out, look and quote</small></span></span></label>
+            </div>
+            <p class="err" id="e1" hidden>Pick what you need to carry on.</p>
+            <button class="btn" type="button" id="next">Next <span aria-hidden="true">→</span></button>
+            <p class="small">No obligation. We never share your details.</p>
+          </div>
+          <!-- step 2 -->
+          <div id="s2" hidden>
+            <button class="back" type="button" id="prev">← Back</button>
+            <p class="step">Step 2 of 2</p>
+            <h2 id="s2h">Where can we reach you?</h2>
+            <label class="f" for="name">Your name</label>
+            <input class="t" id="name" name="name" autocomplete="name" required>
+            <label class="f" for="phone">Phone number</label>
+            <input class="t" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="07…">
+            <div class="row2">
+              <div><label class="f" for="postcode">Postcode</label><input class="t" id="postcode" name="postcode" autocomplete="postal-code" placeholder="e.g. E8 2LX"></div>
+              <div><label class="f" for="email">Email <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input class="t" id="email" name="email" type="email" autocomplete="email"></div>
+            </div>
+            <label class="f" for="details">Anything we should know? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+            <textarea class="t" id="details" name="details" placeholder="e.g. hot water's gone in the kitchen"></textarea>
+            <input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+            <p class="err" id="e2" hidden></p>
+            <button class="btn" type="submit" id="send">Send — call me back</button>
+            <p class="small">By sending, you agree we can contact you about this request.</p>
+          </div>
+          <!-- done -->
+          <div id="s3" class="done" hidden>
+            <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></div>
+            <h2 id="s3h">Thanks, we've got it.</h2>
+            <p id="s3p" style="margin:0;color:var(--muted)"></p>
+            <a class="btn" href="tel:+447838702618">Can't wait? Call now</a>
+            <a class="btn ghost" href="https://renowize.co.uk">See our work</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="more">
+  <div class="trust">
+    <div>
+      <h3>How it works</h3>
+      <ol class="steps">
+        <li><i>1</i><div><b>We call you</b><br><span style="color:var(--muted)">Within the hour in working hours, to understand the job.</span></div></li>
+        <li><i>2</i><div><b>Free visit &amp; clear quote</b><br><span style="color:var(--muted)">What's included, what isn't, and when.</span></div></li>
+        <li><i>3</i><div><b>Done, with photos</b><br><span style="color:var(--muted)">A photo report and 6-month warranty on every job.</span></div></li>
+      </ol>
+      <h3 style="margin-top:28px">Accredited &amp; trusted</h3>
+      <div class="badges">
+        <img src="img/a-safe.png" alt="SafeContractor Approved">
+        <img src="img/a-gas.png" alt="Gas Safe Register">
+        <img src="img/a-niceic.png" alt="NICEIC Approved Contractor">
+      </div>
+      <p style="margin:18px 0 0;font-weight:600">Working with London venues and property owners, including:</p>
+      <div class="clients">
+        <img src="img/c-mos.png" alt="Ministry of Sound"><img src="img/c-mrnice.png" alt="Mr Nice"><img src="img/c-pret.png" alt="Pret"><img src="img/c-kfc.png" alt="KFC"><img src="img/c-selene.png" alt="Selene, London">
+      </div>
+    </div>
+    <div class="photo"><img src="img/engineer.jpg" alt="Renowize engineer on a maintenance call-out" loading="lazy"></div>
+  </div>
+</section>
+<footer>Renowize Property Services · London &amp; within the M25 · <a href="tel:+447838702618">07838 702618</a> · <a href="mailto:info@renowize.co.uk">info@renowize.co.uk</a></footer>
+
+<nav class="sticky" aria-label="Quick contact">
+  <a class="c" href="tel:+447838702618" data-ev="call-sticky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call now</a>
+  <a class="q" href="#qf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>Get a quote</a>
+</nav>
+
+<script>
+(function () {
+  var SB = "https://jekuznpxhpkuntjyxkwh.supabase.co/rest/v1/leads";
+  var KEY = "sb_publishable_QjDAu-AOsRuIrxc9iCUD8A_OmjgE5D0";
+  var q = new URLSearchParams(location.search);
+  var src = (q.get("src") || q.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
+  var camp = (q.get("utm_campaign") || q.get("c") || "").replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 40);
+  if (!src && document.referrer) { var r = document.referrer; src = /instagram/.test(r) ? "instagram" : /facebook|fb\./.test(r) ? "facebook" : /linkedin|lnkd/.test(r) ? "linkedin" : /tiktok/.test(r) ? "tiktok" : /google/.test(r) ? "google" : ""; }
+  var f = document.getElementById("qf"), s1 = document.getElementById("s1"), s2 = document.getElementById("s2"), s3 = document.getElementById("s3");
+  function val(n) { var el = f.querySelector('[name="' + n + '"]:checked') || f.querySelector('[name="' + n + '"]'); return el ? String(el.value || "").trim() : ""; }
+  function show(a) { [s1, s2, s3].forEach(function (x) { x.hidden = x !== a; }); var h = a.querySelector("h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } if (window.innerWidth < 900) f.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  document.getElementById("next").onclick = function () {
+    if (!val("need")) { document.getElementById("e1").hidden = false; return; }
+    document.getElementById("e1").hidden = true;
+    var visit = val("how") === "Book a free site visit";
+    document.getElementById("s2h").textContent = visit ? "Where should we visit?" : "Who should we call?";
+    document.getElementById("send").textContent = visit ? "Send — book my free visit" : "Send — call me back";
+    show(s2); document.getElementById("name").focus();
+  };
+  document.getElementById("prev").onclick = function () { show(s1); };
+  f.addEventListener("change", function (e) { if (e.target.name === "need") document.getElementById("e1").hidden = true; });
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    var err = document.getElementById("e2"), b = document.getElementById("send");
+    if (val("company_website")) return;
+    var name = val("name"), phone = val("phone").replace(/[^\d+ ]/g, "");
+    if (name.length < 2) { err.textContent = "Please add your name."; err.hidden = false; document.getElementById("name").focus(); return; }
+    if (phone.replace(/\D/g, "").length < 10) { err.textContent = "Please add a phone number we can call."; err.hidden = false; document.getElementById("phone").focus(); return; }
+    err.hidden = true; b.disabled = true; b.textContent = "Sending…";
+    var how = val("how"), need = val("need");
+    var body = {
+      name: name.slice(0, 120), phone: phone.slice(0, 40), email: val("email").slice(0, 200),
+      service: (how === "Book a free site visit" ? "FREE SITE VISIT" : "CALL BACK WITHIN THE HOUR") + " · " + need,
+      location: val("postcode").toUpperCase().slice(0, 20),
+      message: [how + ".", val("details")].filter(Boolean).join(" ").slice(0, 1500),
+      source: ("quote page" + (src ? " · " + src : "") + (camp ? " · " + camp : "")).slice(0, 80)
+    };
+    fetch(SB, { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + KEY, Prefer: "return=minimal" }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); done(name, how); })
+      .catch(function () { err.innerHTML = 'Sorry, that didn\'t send. Please call us on <a href="tel:+447838702618">07838 702618</a>.'; err.hidden = false; b.disabled = false; b.textContent = "Try again"; });
+  };
+  function inHours() { var d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/London" })), h = d.getHours(), day = d.getDay(); return day !== 0 && h >= 8 && h < 18; }
+  function done(name, how) {
+    var first = name.split(" ")[0];
+    document.getElementById("s3h").textContent = "Thanks " + first + ", we've got it.";
+    document.getElementById("s3p").textContent = how === "Book a free site visit" ? "We'll call you shortly to book a time for your free site visit." : (inHours() ? "Expect a call from us within the hour." : "We're closed right now. Expect a call first thing tomorrow morning.");
+    show(s3);
+  }
+})();
+</script>
+</body>
+</html>
