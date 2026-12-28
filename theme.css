@@ -187,3 +187,7 @@ html:root body{background:var(--rz-ground) !important;min-height:100vh;min-heigh
 @media (max-width:1023px){
   html body .hdr{background:#1E3A5C !important;background-image:none !important;box-shadow:0 1px 0 rgba(255,255,255,.06),0 6px 18px rgba(20,33,61,.12) !important;border-bottom:0 !important}
 }
+/* iPhone home-screen app (iOS 26.1+): iOS now paints its own blurred strip behind the clock and tints it from the page.
+   A dark page root makes that strip navy instead of a light haze; the app itself stays light (forms, pickers, scrollbars). */
+html:root{color-scheme:dark}
+html:root body{color-scheme:light}
