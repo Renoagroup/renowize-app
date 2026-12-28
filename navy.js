@@ -11,7 +11,7 @@
   var DESK = window.matchMedia("(min-width: 1024px)");
   var STAT = [["Quote", "#3E6FA5"], ["Approved", "#2E7D4F"], ["In progress", "#B08A1A"], ["Complete", "#1E3A5C"], ["Invoiced", "#5E4B8B"]];
   var TITLES = { home: "Home", list: "Jobs", detail: "Jobs", calendar: "Calendar", finance: "Finance", manage: "Manage", fines: "Fines", hours: "Timesheets",
-    team: "Team & logins", clients: "Clients", leads: "Leads", suppliers: "Suppliers", van: "Vans", todo: "To-do", ai: "Wiz", account: "Account",
+    team: "Team & logins", clients: "Clients", leads: "Leads", marketing: "Marketing", suppliers: "Suppliers", van: "Vans", todo: "To-do", ai: "Wiz", account: "Account",
     lang: "Language", qb: "QuickBooks", showcase: "Website projects", "new": "New" };
   var MANAGE = { "Manage": 1, "Clients": 1, "Leads": 1, "Suppliers": 1, "Team & logins": 1, "To-do": 1, "Language": 1, "Vans": 1, "Timesheets": 1, "Fines": 1, "QuickBooks": 1, "Website projects": 1 };
 
@@ -231,8 +231,7 @@
     var cur = screen(), leads = window.__rzNewLeads || 0;
     var html = '<div class="gl">Manage</div>' + SECTIONS.map(function (x) {
       var ic = ICONS[x[1]], b = x[0] === "leads" && leads ? '<span class="nb">' + (leads > 9 ? "9+" : leads) + "</span>" : "";
-      var on = x[0] === "marketing" ? cur === "leads" && window.__rzLeadsTab === "marketing" : x[0] === "leads" ? cur === "leads" && window.__rzLeadsTab !== "marketing" : cur === x[0];
-      return '<button type="button" class="si' + (on ? " on" : "") + '" data-go="' + x[0] + '">' + (ic ? svg(ic[0], 18) : "") + "<span>" + esc(x[1]) + "</span>" + b + "</button>";
+      return '<button type="button" class="si' + (cur === x[0] ? " on" : "") + '" data-go="' + x[0] + '">' + (ic ? svg(ic[0], 18) : "") + "<span>" + esc(x[1]) + "</span>" + b + "</button>";
     }).join("");
     if (g.innerHTML !== html) g.innerHTML = html;
     // the Manage button only lights up for sections that aren't listed here
@@ -248,7 +247,6 @@
     if (t.hasAttribute("data-job") && window.__rzOpenJob) { window.__rzOpenJob(t.getAttribute("data-job")); return; }
     if (t.hasAttribute("data-go") && window.__rzGo) {
       var go = t.getAttribute("data-go");
-      if (go === "marketing" || go === "leads") { try { localStorage.setItem("rzLeadsTab", go === "marketing" ? "marketing" : "website"); } catch (x) {} window.__rzLeadsTab = go === "marketing" ? "marketing" : "website"; if (window.__rzLeadsSetTab) window.__rzLeadsSetTab(window.__rzLeadsTab); go = "leads"; }
       window.__rzGo(go); window.scrollTo(0, 0);
     }
   });
