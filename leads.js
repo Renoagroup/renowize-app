@@ -51,7 +51,7 @@
     ".rz-lx .l-empty{color:var(--rz-muted,#5A6573);font-size:.9rem;padding:6px 0}" +
     ".l-ov .l-thread{display:flex;flex-direction:column;gap:10px;margin-top:12px}.l-ov .l-msg{border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}" +
     ".l-ov .l-msg.out{background:#E7EDF4;margin-left:18px}.l-ov .l-msg.in{background:var(--rz-ground,#F7F5F0);margin-right:18px;border:1px solid #EDE8DE}.l-ov .l-msg small{display:block;color:var(--rz-muted,#5A6573);font-size:.72rem;margin-bottom:4px;white-space:normal}" +
-    ".l-ov .l-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.l-ov .l-kv{font-size:.86rem;line-height:1.6;color:var(--rz-ink,#1F2A36)}.l-ov .l-kv span{color:var(--rz-muted,#5A6573)}" +
+    ".l-ov .l-kv a{color:var(--rz-navy,#1E3A5C);font-weight:600;text-decoration:none}.l-ov .l-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.l-ov .l-kv{font-size:.86rem;line-height:1.6;color:var(--rz-ink,#1F2A36)}.l-ov .l-kv span{color:var(--rz-muted,#5A6573)}" +
     ".l-ov textarea.l-body{min-height:220px;line-height:1.45}.l-ov .l-desc{white-space:pre-wrap;font-size:.88rem;line-height:1.5;background:var(--rz-ground,#F7F5F0);border-radius:14px;padding:12px;max-height:40vh;overflow:auto}" +
     "@media (min-width:1024px){.rz-lx .l-stats{grid-template-columns:repeat(4,1fr)}.rz-lx .l-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.rz-lx .l-grid .l-card{margin:0}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -147,8 +147,8 @@
       var done = p.filter(function (x) { return ["won", "not_now", "not_interested", "no_reply", "opted_out", "bounced"].indexOf(x.status) >= 0; });
       return setupBanner() +
         '<p class="l-meta">Sending from <b>' + esc(d.cfg.user) + "</b> · " + (s.sent_today || 0) + " of " + d.cfg.daily_cap + " sent today · Apollo " + (s.month_used || 0) + " of " + d.cfg.month_budget + " this month" +
-        (d.cfg.paused ? ' · <b style="color:#C0392B">Paused</b>' : "") + "<br>New people are found each weekday at 7am; approved emails go out between 8:30 and 5pm, a few at a time.</p>" +
-        '<div class="l-bar"><button class="btn ghost small l-find">Find more now</button>' + (drafts.length > 1 ? '<button class="btn primary small l-okall">Approve all ' + drafts.filter(function (x) { return x.draft_body; }).length + "</button>" : "") + "</div>" +
+        (d.cfg.paused ? ' · <b style="color:#C0392B">Paused</b>' : "") + "<br>New people are added each weekday morning; approved emails go out between 8:30 and 5pm, a few at a time.</p>" +
+        '<div class="l-bar"><button class="btn ghost small l-find">Find more now</button><button class="btn ghost small l-contacts">Contacts list (' + p.filter(function (x) { return x.email; }).length + ')</button>' + (drafts.length > 1 ? '<button class="btn primary small l-okall">Approve all ' + drafts.filter(function (x) { return x.draft_body; }).length + "</button>" : "") + "</div>" +
         '<h3 class="l-h">To approve · ' + drafts.length + "</h3>" + (drafts.length ? '<div class="l-grid">' + drafts.map(card).join("") + "</div>" : '<p class="l-empty">Nothing waiting. New drafts appear here each weekday morning.</p>') +
         (hot.length ? '<h3 class="l-h">Replies · ' + hot.length + '</h3><div class="card">' + list("hot", hot, row, 6) + "</div>" : "") +
         '<h3 class="l-h">In progress · ' + live.length + '</h3><div class="card">' + list("live", live, row) + "</div>" +
@@ -197,6 +197,7 @@
       };
       var f = slot.querySelector(".l-find");
       if (f) f.onclick = function () { f.disabled = true; f.textContent = "Finding…"; call({ action: "find-now", n: 3 }).then(function (r) { if (r.note) alert(r.note); return load(); }).catch(function (x) { alert(x.message); f.disabled = false; f.textContent = "Find more now"; }); };
+      var cl = slot.querySelector(".l-contacts"); if (cl) cl.onclick = contacts;
       var tn = slot.querySelector(".l-tnow");
       if (tn) tn.onclick = function () { tn.disabled = true; tn.textContent = "Checking…"; call({ action: "tenders-now" }).then(load).catch(function (x) { alert(x.message); tn.disabled = false; tn.textContent = "Check now"; }); };
       var ck = slot.querySelector(".l-chk");
@@ -211,7 +212,9 @@
         ov.q(".overlaycard").innerHTML = head(nm(p)) +
           '<div class="l-kv">' + esc(p.title || "") + (p.company ? " · <b>" + esc(p.company) + "</b>" : "") + "<br><span>" + esc(p.email || "No email") + "</span>" +
           (p.company_size ? "<br><span>About " + esc(p.company_size) + " staff" + (p.industry ? " · " + esc(p.industry) : "") + "</span>" : "") +
-          (p.linkedin ? '<br><a href="' + esc(p.linkedin) + '" target="_blank" rel="noopener">LinkedIn profile</a>' : "") + '</div><span class="l-pill ' + stt[1] + '">' + esc(stt[0]) + "</span>" +
+          (p.linkedin ? '<br><a href="' + esc(p.linkedin) + '" target="_blank" rel="noopener">LinkedIn profile</a>' : "") +
+          (p.phone ? '<br><span>Direct</span> <a href="tel:' + esc(p.phone) + '">' + esc(p.phone) + "</a>" : "") + (p.company_phone ? '<br><span>Office</span> <a href="tel:' + esc(p.company_phone) + '">' + esc(p.company_phone) + "</a>" : "") + '</div><span class="l-pill ' + stt[1] + '">' + esc(stt[0]) + "</span>" +
+          (!p.phone ? '<div class="f-note">' + (p.phone_status === "requested" ? "Direct number requested — it's looked up with the next morning's Apollo run." : p.phone_status === "none" ? "Apollo has no direct number for them." : p.phone_status === "no_credits" ? "Not enough Apollo credits left this month for a phone number." : 'Want to call them? <button class="btn ghost small e-ph" style="margin-top:8px;width:100%">Get their direct number (8 Apollo credits)</button>') + '<br><span style="font-size:.78rem">Before cold-calling, check the number isn\'t on the Corporate TPS register.</span></div>' : "") +
           (p.corporate === "check" ? '<div class="f-note warn">Apollo couldn\'t tell if this is a limited company. Only approve if it is (or a public body) — sole traders and ordinary partnerships need consent before a cold email.</div>' : "") +
           (canEdit ? '<label>Subject</label><input class="e-sub" value="' + esc(p.draft_subject || "") + '"><label>Email</label><textarea class="e-body l-body">' + esc(p.draft_body || "") + "</textarea>" +
             '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost e-re">Rewrite</button><button class="btn ghost e-save">Save</button>' + (p.status !== "approved" ? '<button class="btn primary e-ok">Save & approve</button>' : "") + "</div>" : "") +
@@ -222,6 +225,7 @@
           '<div class="f-err" hidden></div>';
         function saveDraft() { return call({ action: "save", id: p.id, subject: ov.q(".e-sub").value, body: ov.q(".e-body").value }); }
         var b;
+        if ((b = ov.q(".e-ph"))) b.onclick = function () { var x = this; x.disabled = true; call({ action: "phone", id: p.id }).then(function () { x.outerHTML = "<b>Requested.</b> It's added with the next morning's Apollo run."; load(); }).catch(function (e) { ov.err(e.message); x.disabled = false; }); };
         if ((b = ov.q(".e-save"))) b.onclick = function () { b.disabled = true; saveDraft().then(function () { ov.close(); load(); }).catch(function (e) { ov.err(e.message); b.disabled = false; }); };
         if ((b = ov.q(".e-ok"))) b.onclick = function () { var x = this; x.disabled = true; saveDraft().then(function () { return call({ action: "approve", id: p.id }); }).then(function () { ov.close(); load(); }).catch(function (e) { ov.err(e.message); x.disabled = false; }); };
         if ((b = ov.q(".e-re"))) b.onclick = function () { var x = this; x.disabled = true; x.textContent = "Writing…"; call({ action: "redraft", id: p.id }).then(function (d) { ov.q(".e-sub").value = d.subject; ov.q(".e-body").value = d.body; }).catch(function (e) { ov.err(e.message); }).then(function () { x.disabled = false; x.textContent = "Rewrite"; }); };
@@ -231,6 +235,19 @@
         });
         if (S.data) S.data.mail.forEach(function (m) { if (m.prospect_id === p.id) m.is_read = true; });
       }).catch(function (e) { ov.q(".overlaycard").innerHTML = head("Prospect") + '<p class="hint">' + esc(e.message) + "</p>"; });
+    }
+    function contacts() {
+      var list = P().filter(function (x) { return x.email; });
+      var ov = overlay(head("Contacts list") + '<p class="hint" style="margin:0 0 8px">Everyone found for outreach, with their status. Tap a name to open them or ask for a phone number.</p>' +
+        '<div class="f-actions" style="margin-top:0"><button class="btn ghost c-csv">Download as spreadsheet (CSV)</button></div>' +
+        '<div style="margin-top:10px">' + list.map(function (x) { var stt = STATUS[x.status] || [x.status, "grey"]; return '<div class="l-row" data-p="' + x.id + '" style="border-top:1px solid #F0ECE4;padding:10px 0;display:flex;gap:10px;cursor:pointer"><div style="flex:1;min-width:0"><div style="font-weight:600">' + esc(nm(x)) + ' <span class="l-pill ' + stt[1] + '" style="margin:0 0 0 4px">' + esc(stt[0]) + '</span></div><div style="font-size:.8rem;color:#5A6573">' + esc([x.title, x.company].filter(Boolean).join(" · ")) + "<br>" + esc(x.email) + (x.phone ? " · " + esc(x.phone) : x.company_phone ? " · office " + esc(x.company_phone) : "") + "</div></div></div>"; }).join("") + "</div>");
+      Array.prototype.forEach.call(ov.querySelectorAll("[data-p]"), function (r) { r.onclick = function () { ov.close(); openP(r.getAttribute("data-p")); }; });
+      ov.q(".c-csv").onclick = function () {
+        var q = function (v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+        var rows = [["First name", "Last name", "Title", "Company", "Email", "Direct phone", "Office phone", "Status", "Last emailed", "LinkedIn"]].concat(list.map(function (x) { return [x.first_name, x.last_name, x.title, x.company, x.email, x.phone, x.company_phone, (STATUS[x.status] || [x.status])[0], x.last_sent_at ? dt(x.last_sent_at) : "", x.linkedin]; }));
+        var blob = new Blob([rows.map(function (r) { return r.map(q).join(","); }).join("\n")], { type: "text/csv" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Renowize_prospects.csv"; document.body.appendChild(a); a.click(); a.remove();
+      };
     }
     function openT(id) {
       var t = (S.data.tenders || []).filter(function (x) { return x.id === id; })[0]; if (!t) return;
