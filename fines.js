@@ -77,6 +77,21 @@
     ".f-ov .f-spin{width:34px;height:34px;border-radius:50%;border:3px solid #DCE6F1;border-top-color:#1E3A5C;animation:fSpin 1s linear infinite;margin:18px auto 10px}" +
     ".f-ov details summary{cursor:pointer;font-weight:600;font-size:.88rem;margin-top:14px;color:#1E3A5C}" +
     ".f-ov .f-vrow{display:flex;gap:8px;align-items:center;margin-top:8px}.f-ov .f-vrow input{flex:1}.f-ov .f-vrow select{flex:1}.f-ov .f-vrow button{flex:0 0 auto;border:0;background:none;color:#B3261E;font-size:1.3rem;cursor:pointer;padding:0 4px}" +
+    ".rz-fines .f-imp{display:flex;gap:8px;margin-top:8px}.rz-fines .f-imp .btn{flex:1}" +
+    ".rz-fines .f-strip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--rz-line2,#E8E3D9);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:.85rem;cursor:pointer}" +
+    ".rz-fines .f-strip b{color:#1E3A5C}.rz-fines .f-strip .go{margin-left:auto;color:#1E3A5C;font-weight:700}" +
+    ".rz-fines .f-bar{height:8px;border-radius:99px;background:#EEF0F2;overflow:hidden;margin:8px 0 4px}.rz-fines .f-bar i{display:block;height:100%;background:#1E3A5C;border-radius:99px;transition:width .4s}" +
+    ".rz-fines .f-up{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:10px}" +
+    ".rz-fines .f-up span{aspect-ratio:3/4;border-radius:6px;background:#EEF0F2 center/cover no-repeat;position:relative}" +
+    ".rz-fines .f-up span.wait,.rz-fines .f-up span.go{opacity:.45}.rz-fines .f-up span.bad{outline:2px solid #B3261E}.rz-fines .f-up span.ok:after{content:'\\2713';position:absolute;right:2px;bottom:1px;font-size:.6rem;color:#fff;background:#1F6B3A;border-radius:50%;width:13px;height:13px;text-align:center;line-height:13px}" +
+    ".rz-fines .f-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.rz-fines .f-sum div{background:#F7F5F0;border-radius:10px;padding:8px;text-align:center;font-size:.72rem;color:#5A6573}.rz-fines .f-sum b{display:block;font-size:1.1rem;color:#1E3A5C}" +
+    ".rz-fines .f-rev{padding:12px 0;border-top:1px solid #E7E1D5}.rz-fines .f-rev:first-of-type{border-top:0}.rz-fines .f-rev .why{font-size:.8rem;color:#8A5A00;margin-top:4px}" +
+    ".rz-fines .f-rev .pics{display:flex;gap:6px;margin-top:8px}.rz-fines .f-rev .pics a{width:54px;height:70px;border-radius:8px;background:#EEF0F2 center/cover no-repeat;display:block}" +
+    ".rz-fines .f-rev .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rz-fines .f-rev .btns .btn{min-height:36px;font-size:.8rem;padding:0 10px}" +
+    ".rz-fines .f-refs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rz-fines .f-refs span{background:#EEF0F2;border-radius:8px;padding:3px 8px;font-size:.74rem;color:#1E3A5C}" +
+    ".rz-fines .f-lgrp{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}.rz-fines .f-lgrp small{font-size:.62rem;color:#5A6573;max-width:150px}" +
+    ".rz-fines .f-lgrp .pp{display:flex;gap:4px}.rz-fines .f-lets .pp a{width:56px;height:74px}" +
+    ".f-ov .f-pick{max-height:46vh;overflow:auto;margin-top:8px}.f-ov .f-pick .f-opt{margin-top:6px}" +
     "@keyframes fSpin{to{transform:rotate(360deg)}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -152,7 +167,7 @@
     var uid = el.getAttribute("data-uid");
     var token = window.__rzToken && window.__rzToken(uid);
     if (!token) { window.__rzRelogin(el, "Fines"); return; }
-    var S = { fines: [], kinds: {}, grounds: {}, settings: {}, vehicles: [], team: [], today: todayStr(), filter: "open", stat: "", search: "", open: null, showAll: false };
+    var S = { fines: [], kinds: {}, grounds: {}, settings: {}, vehicles: [], team: [], today: todayStr(), filter: "open", stat: "", search: "", open: null, showAll: false, view: "list", imp: null };
     function call(b) {
       b.token = token;
       return window.__rzInvoke("fines", b).then(function (r) {
@@ -168,6 +183,7 @@
         if (wantId && S.fines.some(function (f) { return f.id === wantId; })) { S.open = wantId; }
         wantId = null;
         draw();
+        refreshImport();
       }).catch(function (e) { el.innerHTML = '<div class="card"><h2 style="margin-top:0">Fines</h2><p class="hint">' + esc(e.message) + '</p><div class="btnrow"><button class="btn primary f-retry">Try again</button></div></div>'; var b = el.querySelector(".f-retry"); if (b) b.onclick = load; });
     }
     function upsert(f) {
@@ -179,7 +195,7 @@
       });
     }
     function byId(id) { return S.fines.filter(function (f) { return f.id === id; })[0]; }
-    function draw() { if (S.open && byId(S.open)) drawFine(byId(S.open)); else { S.open = null; drawList(); } window.scrollTo(0, 0); }
+    function draw() { if (S.view === "import") drawImport(); else if (S.open && byId(S.open)) drawFine(byId(S.open)); else { S.open = null; drawList(); } window.scrollTo(0, 0); }
 
     // ---------- list ----------
     function drawList() {
@@ -197,7 +213,8 @@
           if (S.filter === "done" && isOpen(f)) return false;
           if (S.filter === "driver" && f.recharge !== "driver") return false;
         }
-        return !q || [f.pcn, f.vrm, f.issuer, f.location, f.driver_name].join(" ").toLowerCase().indexOf(q) >= 0;
+        var qn = q.replace(/[^a-z0-9]/g, "");
+        return !q || [f.pcn, f.vrm, f.issuer, f.location, f.driver_name, f.agent, f.agent_ref].join(" ").toLowerCase().indexOf(q) >= 0 || (qn && (f.refs || []).join(" ").toLowerCase().indexOf(qn) >= 0);
       });
       var shown = S.showAll ? list : list.slice(0, KEEP);
       el.innerHTML =
@@ -207,14 +224,14 @@
         '<button class="f-stat amber' + (S.stat === "week" ? " on" : "") + '" data-stat="week"><b>' + week.length + '</b><span>Due this week</span></button>' +
         '<button class="f-stat red' + (S.stat === "over" ? " on" : "") + '" data-stat="over"><b>' + over.length + '</b><span>Overdue</span></button>' +
         '<button class="f-stat' + (S.stat === "owed" ? " on" : "") + '" data-stat="owed"><b>' + (owed >= 1000 ? "£" + (owed / 1000).toFixed(1) + "k" : "£" + Math.round(owed)) + '</b><span>Outstanding</span></button></div>' +
-        '<button class="btn primary f-add">+ Add a fine</button>' +
+        '<div class="f-imp"><button class="btn primary f-add">+ Add a fine</button><button class="btn f-bulk">Bulk import</button></div>' + importStrip() +
         (S.stat ? '<p class="hint" style="margin:10px 0 0">Showing: ' + { week: "due this week", over: "overdue", owed: "all outstanding" }[S.stat] + ' · <a href="#" class="f-clear">show all</a></p>' :
           '<div class="f-chips">' + [["open", "Open"], ["done", "Paid & closed"], ["driver", "Recharge to driver"], ["all", "All"]].map(function (c) {
             return '<button class="chip' + (S.filter === c[0] ? " on" : "") + '" data-f="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>") +
         (S.fines.length > 4 ? '<input class="search f-search" placeholder="Search PCN, reg, issuer, driver" value="' + esc(S.search) + '" style="margin-top:10px">' : "") +
         '<div class="card" style="margin-top:12px">' + (shown.length ? shown.map(function (f) {
           var d = dueInfo(f, S.today);
-          return '<div class="f-row" data-id="' + f.id + '"><div class="main"><div class="t">' + esc(f.pcn) + (f.issuer ? " · " + esc(f.issuer) : "") + '</div>' +
+          return '<div class="f-row" data-id="' + f.id + '"><div class="main"><div class="t">' + (f.pcn_missing ? "Ref " + esc(f.agent_ref || f.pcn) : esc(f.pcn)) + (f.issuer ? " · " + esc(f.issuer) : f.agent ? " · " + esc(f.agent) : "") + '</div>' +
             '<div class="m">' + esc([f.vrm, stageName(f.stage), isOpen(f) ? f.next_action : ""].filter(Boolean).join(" · ")) + '</div>' +
             '<span class="f-due ' + d.cls + '">' + esc(d.text) + '</span></div><div class="r">' + gbp(isOpen(f) ? f.amount_due : (f.paid_amount || f.amount_due)) + "</div></div>";
         }).join("") : '<p class="hint" style="margin:4px 0">' + (S.fines.length ? "Nothing here." : "No fines yet. Tap <b>+ Add a fine</b> and take a photo of the letter.") + "</p>") +
@@ -222,12 +239,145 @@
       el.querySelector(".f-back").onclick = function () { if (window.__rzGo) window.__rzGo("manage"); };
       el.querySelector(".f-gear").onclick = settings;
       el.querySelector(".f-add").onclick = function () { addFlow(null); };
+      el.querySelector(".f-bulk").onclick = function () { S.view = "import"; draw(); };
+      var strip = el.querySelector(".f-strip"); if (strip) strip.onclick = function () { S.view = "import"; draw(); };
       Array.prototype.forEach.call(el.querySelectorAll("[data-stat]"), function (b) { b.onclick = function () { var k = b.getAttribute("data-stat"); S.stat = S.stat === k ? "" : k; S.showAll = false; drawList(); }; });
       Array.prototype.forEach.call(el.querySelectorAll("[data-f]"), function (b) { b.onclick = function () { S.filter = b.getAttribute("data-f"); S.showAll = false; drawList(); }; });
       var cl = el.querySelector(".f-clear"); if (cl) cl.onclick = function (e) { e.preventDefault(); S.stat = ""; S.filter = "all"; drawList(); };
       var mo = el.querySelector(".f-more"); if (mo) mo.onclick = function () { S.showAll = !S.showAll; drawList(); };
       var se = el.querySelector(".f-search"); if (se) se.oninput = function () { S.search = se.value; var p = se.selectionStart; drawList(); var n = el.querySelector(".f-search"); n.focus(); n.setSelectionRange(p, p); };
       Array.prototype.forEach.call(el.querySelectorAll(".f-row"), function (r) { r.onclick = function () { S.open = r.getAttribute("data-id"); draw(); }; });
+    }
+
+    // ---------- bulk import ----------
+    var BKEY = "rzFinesBatch";
+    var up = { batchId: null, items: [], busy: 0, poll: null, first: null, wasBusy: false };
+    try { up.batchId = localStorage.getItem(BKEY) || null; } catch (e) {}
+    function setBatch(id) { up.batchId = id; up.first = null; try { if (id) localStorage.setItem(BKEY, id); else localStorage.removeItem(BKEY); } catch (e) {} }
+    function refreshImport() {
+      return call({ action: "import-status" }).then(function (r) {
+        S.imp = r;
+        var open = (r.batches || []).filter(function (b) { return !b.closed; })[0];
+        if (!up.batchId && open) setBatch(open.id);
+        if (up.batchId && !up.busy && !(r.batches || []).some(function (b) { return b.id === up.batchId && !b.closed; })) setBatch(null);
+        var busy = (r.batches || []).some(function (b) { return b.closed && b.status !== "sorted" && b.status !== "error"; });
+        if (up.wasBusy && !busy) reloadFines();
+        up.wasBusy = busy;
+        if (S.view === "import") drawImport();
+        else if (!S.open) { var w = el.querySelector(".f-strip-wrap"); if (w) { w.outerHTML = importStrip(); var s2 = el.querySelector(".f-strip"); if (s2) s2.onclick = function () { S.view = "import"; draw(); }; } }
+        clearTimeout(up.poll);
+        if (busy && document.body.contains(el)) up.poll = setTimeout(refreshImport, 8000);
+      }).catch(function () {});
+    }
+    function reloadFines() { return call({ action: "list" }).then(function (r) { S.fines = r.fines || []; if (S.view !== "import" && !S.open) drawList(); }).catch(function () {}); }
+    function importStrip() {
+      var r = S.imp; if (!r) return '<div class="f-strip-wrap"></div>';
+      var working = (r.batches || []).filter(function (b) { return b.closed && b.status !== "sorted" && b.status !== "error"; });
+      var rev = (r.review || []).length;
+      if (!working.length && !rev) return '<div class="f-strip-wrap"></div>';
+      var txt;
+      if (working.length) { var t = 0, d = 0; working.forEach(function (b) { t += b.counts.total || 0; d += (b.counts.done || 0) + (b.counts.failed || 0); }); txt = "Sorting your import… <b>" + d + " of " + t + "</b> pages read"; }
+      else txt = "<b>" + rev + " letter" + (rev === 1 ? "" : "s") + "</b> from the import need checking";
+      return '<div class="f-strip-wrap"><div class="f-strip">' + txt + '<span class="go">Open ›</span></div></div>';
+    }
+    function drawImport() {
+      var r = S.imp || { batches: [], review: [] };
+      var mine = up.items, okN = mine.filter(function (i) { return i.state === "ok"; }).length, bad = mine.filter(function (i) { return i.state === "bad"; }).length;
+      var openB = (r.batches || []).filter(function (b) { return b.id === up.batchId; })[0];
+      var inBatch = Math.max(openB ? (openB.counts.total || 0) : 0, okN);
+      el.innerHTML = '<button class="back f-back">← Fines</button><h2>Bulk import</h2>' +
+        '<div class="card"><h3 style="margin-top:0">' + (inBatch ? "This batch: " + inBatch + " page" + (inBatch === 1 ? "" : "s") : "Add pages") + '</h3>' +
+        '<p class="hint" style="margin:4px 0 0">Photograph every page <b>in order</b>, keeping each letter\'s pages together (and the back of a page if it has writing). About 100 pages per batch, then tap <b>Sort these</b>. Wiz reads them in the background, so you can close the app.</p>' +
+        '<div class="f-imp" style="margin-top:12px"><button class="btn primary f-cam">Take photo</button><button class="btn f-pick">Choose photos</button></div>' +
+        '<input type="file" accept="image/*" capture="environment" class="f-in-cam" hidden><input type="file" accept="image/*,application/pdf" multiple class="f-in-pick" hidden>' +
+        (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
+          (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
+          '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "") + '"></span>'; }).join("") + "</div>" : "") +
+        (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort these " + inBatch + " pages</button>" : "") + "</div>" +
+        (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
+          var c = b.counts || {}, s = b.summary || {}, read = (c.done || 0) + (c.failed || 0);
+          if (b.status === "sorted") return '<div class="card"><h3 style="margin-top:0">Sorted · ' + esc(dt(b.sorted_at || b.created_at)) + '</h3><p class="hint" style="margin:2px 0 0">' + (s.pages || c.total || 0) + " pages → " + (s.letters || 0) + " letters" + (s.multi ? " (" + s.multi + " covering several fines)" : "") + "</p>" +
+            '<div class="f-sum"><div><b>' + (s.created || 0) + "</b>new fines</div><div><b>" + ((s.updated || 0) + (s.filed || 0)) + "</b>updated</div><div><b>" + (s.review || 0) + "</b>to check</div></div></div>";
+          if (b.status === "error") return '<div class="card"><h3 style="margin-top:0">Import stopped</h3><p class="hint">' + esc((s && s.error) || "Something went wrong.") + "</p></div>";
+          return '<div class="card"><h3 style="margin-top:0">Reading ' + read + " of " + (c.total || 0) + " pages…</h3>" + '<div class="f-bar"><i style="width:' + (c.total ? Math.round(read / c.total * 100) : 0) + '%"></i></div><p class="hint" style="margin:0">Then the letters are grouped and filed. This updates by itself.</p></div>';
+        }).join("") +
+        ((r.review || []).length ? '<div class="card"><h3 style="margin-top:0">To check (' + r.review.length + ")</h3>" + r.review.slice(0, S.revAll ? 999 : 8).map(function (d) {
+          var fines = (d.fine_ids || []).map(byId).filter(Boolean);
+          return '<div class="f-rev" data-doc="' + d.id + '"><div style="font-weight:600;color:#1E3A5C">' + esc(d.sender || "Unknown sender") + (d.letter_date ? " · " + d8(d.letter_date) : "") + "</div>" +
+            (d.summary ? '<div class="hint" style="margin:2px 0 0">' + esc(d.summary) + "</div>" : "") + '<div class="why">' + esc(d.review_reason || "") + "</div>" +
+            '<div class="pics">' + (d.urls || []).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="background-image:url(\'' + esc(u) + '\')"></a>'; }).join("") + "</div>" +
+            '<div class="btns">' + fines.map(function (f) { return '<button class="btn" data-openf="' + f.id + '">Open ' + esc(f.pcn_missing ? "ref " + (f.agent_ref || f.pcn) : f.pcn) + "</button>"; }).join("") +
+            '<button class="btn" data-assign="1">File under a fine…</button>' + (fines.length ? '<button class="btn primary" data-ok="1">Looks right</button>' : '<button class="btn" data-ign="1">Not a fine</button>') + "</div></div>";
+        }).join("") + (r.review.length > 8 && !S.revAll ? '<button class="f-more f-revall">See all ' + r.review.length + "</button>" : "") + "</div>" : "");
+      el.querySelector(".f-back").onclick = function () { S.view = "list"; draw(); };
+      [".f-in-cam", ".f-in-pick"].forEach(function (sel) { var inp = el.querySelector(sel); inp.onchange = function () { if (inp.files.length) queueFiles(inp.files); inp.value = ""; }; });
+      el.querySelector(".f-cam").onclick = function () { el.querySelector(".f-in-cam").click(); };
+      el.querySelector(".f-pick").onclick = function () { el.querySelector(".f-in-pick").click(); };
+      var ra = el.querySelector(".f-revall"); if (ra) ra.onclick = function () { S.revAll = true; drawImport(); };
+      var rt = el.querySelector(".f-retry"); if (rt) rt.onclick = function (e) { e.preventDefault(); up.items.forEach(function (i) { if (i.state === "bad") i.state = "wait"; }); pump(); drawImport(); };
+      var cl = el.querySelector(".f-close"); if (cl) cl.onclick = function () {
+        if (up.items.some(function (i) { return i.state !== "ok"; })) { alert("Some pages haven't uploaded yet — wait for them, or retry the failed ones."); return; }
+        cl.disabled = true; cl.textContent = "Starting…";
+        call({ action: "import-close", batchId: up.batchId }).then(function () { setBatch(null); up.items = []; up.wasBusy = true; return refreshImport(); }).catch(function (e) { alert(e.message); cl.disabled = false; });
+      };
+      Array.prototype.forEach.call(el.querySelectorAll(".f-rev"), function (row) {
+        var id = row.getAttribute("data-doc"), b;
+        var done = function () { S.imp.review = S.imp.review.filter(function (d) { return d.id !== id; }); drawImport(); };
+        Array.prototype.forEach.call(row.querySelectorAll("[data-openf]"), function (x) { x.onclick = function () { S.view = "list"; S.open = x.getAttribute("data-openf"); draw(); }; });
+        if ((b = row.querySelector("[data-ok]"))) b.onclick = function () { call({ action: "import-resolve", docId: id }).then(done).catch(function (e) { alert(e.message); }); };
+        if ((b = row.querySelector("[data-ign]"))) b.onclick = function () { call({ action: "import-resolve", docId: id, ignore: true }).then(done).catch(function (e) { alert(e.message); }); };
+        if ((b = row.querySelector("[data-assign]"))) b.onclick = function () {
+          pickFine("File this letter under…", "", null, function (f, ov) { return call({ action: "import-resolve", docId: id, fineId: f.id }).then(function () { ov.close(); done(); reloadFines(); }); });
+        };
+      });
+    }
+    function queueFiles(list) {
+      Array.prototype.slice.call(list).forEach(function (file) { up.items.push({ file: file, state: "wait", thumb: "" }); });
+      pump(); drawImport();
+    }
+    // uploads 3 pages at a time; the first page of a new batch goes alone so every page lands in the same batch
+    function pump() {
+      while (up.busy < 3) {
+        if (!up.batchId && up.busy > 0) break;
+        var it = up.items.filter(function (i) { return i.state === "wait"; })[0];
+        if (!it) break;
+        it.state = "go"; up.busy++;
+        (function (it) {
+          readFiles([it.file]).then(function (arr) {
+            if (/^data:image/.test(arr[0])) thumbOf(arr[0], function (t) { it.thumb = t; });
+            return call({ action: "import-page", batchId: up.batchId, image: arr[0] }).then(function (r) { if (!up.batchId) setBatch(r.batchId); });
+          }).then(function () { it.state = "ok"; it.file = null; }, function () { it.state = "bad"; })
+            .then(function () { up.busy--; pump(); if (S.view === "import") drawImport(); if (!up.busy) refreshImport(); });
+        })(it);
+      }
+    }
+    // tiny preview so 100 thumbnails don't use much memory
+    function thumbOf(src, done) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var c = document.createElement("canvas"), w = 60, h = 80; c.width = w; c.height = h;
+          var g = c.getContext("2d"), k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+          g.drawImage(img, (w - img.naturalWidth * k) / 2, (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+          done(c.toDataURL("image/jpeg", 0.6));
+        } catch (e) {}
+      };
+      img.src = src;
+    }
+
+    // pick another fine (merge / file a letter)
+    function pickFine(title, hint, exclude, onPick) {
+      var ov = overlay(head(title) + (hint ? '<p class="hint" style="margin-top:0">' + esc(hint) + "</p>" : "") + '<input class="search f-q" placeholder="Search PCN, reference, reg, issuer">' + '<div class="f-pick"></div><div class="f-err" hidden></div>');
+      function list() {
+        var q = ov.q(".f-q").value.trim().toLowerCase(), qn = q.replace(/[^a-z0-9]/g, "");
+        var res = S.fines.filter(function (f) { return f.id !== exclude && (!q || [f.pcn, f.vrm, f.issuer, f.agent, f.agent_ref].join(" ").toLowerCase().indexOf(q) >= 0 || (qn && (f.refs || []).join(" ").toLowerCase().indexOf(qn) >= 0)); }).slice(0, 40);
+        ov.q(".f-pick").innerHTML = res.map(function (f) { return '<div class="f-opt" data-id="' + f.id + '"><span><b>' + esc(f.pcn_missing ? "Ref " + (f.agent_ref || f.pcn) : f.pcn) + "</b>" + esc([f.issuer || f.agent, f.vrm, stageName(f.stage), gbp(f.amount_due)].filter(Boolean).join(" · ")) + "</span></div>"; }).join("") || '<p class="hint">No match.</p>';
+        Array.prototype.forEach.call(ov.querySelectorAll(".f-pick .f-opt"), function (o) { o.onclick = function () {
+          ov.err(""); o.style.opacity = ".5";
+          Promise.resolve(onPick(byId(o.getAttribute("data-id")), ov)).catch(function (e) { ov.err(e.message); o.style.opacity = ""; });
+        }; });
+      }
+      ov.q(".f-q").oninput = list; list();
     }
 
     // ---------- one fine ----------
@@ -237,7 +387,7 @@
       var hist = (f.history || []).slice().reverse();
       el.innerHTML =
         '<button class="back f-back">← Fines</button>' +
-        '<div class="card f-hero"><div class="k">' + esc(f.pcn) + (f.issuer ? " · " + esc(f.issuer) : "") + '</div>' +
+        '<div class="card f-hero"><div class="k">' + (f.pcn_missing ? "PCN not known yet · " + esc(f.agent || "agent") + " ref " + esc(f.agent_ref || f.pcn) : esc(f.pcn) + (f.issuer ? " · " + esc(f.issuer) : "")) + '</div>' +
         (isOpen(f) ? '<div class="big ' + (d.cls === "red" ? "red" : d.cls === "amber" ? "amber" : "") + '">' + esc(d.text) + '</div>' +
           (f.next_deadline && d.text.indexOf(d8(f.next_deadline)) < 0 ? '<div class="hint" style="margin:0">' + d8(f.next_deadline) + "</div>" : "") +
           '<div class="act">' + esc(f.next_action || "") + '</div>' :
@@ -251,24 +401,28 @@
           return '<div class="s ' + (i < idx ? "done" : i === idx ? "now" : "") + '">' + s[2] + "</div>"; }).join("") + "</div>" +
         (f.status === "challenging" ? '<p class="hint" style="margin:10px 0 0">You\'re challenging this fine.</p>' : "") + "</div>" +
         '<div class="card"><h3 style="margin-top:0">Details</h3>' +
-        kv("Vehicle", f.vrm) + kv("Type", S.kinds[f.kind] || f.kind) + kv("Contravention", f.contravention) + kv("Where", f.location) +
+        kv("Vehicle", f.vrm) + kv("Type", S.kinds[f.kind] || f.kind) + kv("Enforcement agent", f.agent ? f.agent + (f.agent_ref ? " · " + f.agent_ref : "") : "") + kv("Contravention", f.contravention) + kv("Where", f.location) +
         kv("When", [d8(f.offence_date), f.offence_time].filter(Boolean).join(" at ")) + kv("Stage", stageName(f.stage)) + kv("Status", STATUS[f.status]) +
         (f.discount_amount && f.stage === "pcn" ? kv("Discount", gbp(f.discount_amount) + (f.discount_until ? " until " + d8(f.discount_until) : "")) : "") +
         kv("Court form", form ? form + (f.stage === "order_recovery" || f.stage === "warrant" ? "" : " (only once there's a court order)") : "None — not a TEC fine") +
+        ((f.refs || []).length > 1 ? '<div class="f-kv"><span>References</span><span class="f-refs">' + f.refs.map(function (r) { return "<span>" + esc(r) + "</span>"; }).join("") + "</span></div>" : "") +
         "</div>" +
         '<div class="card"><h3 style="margin-top:0">Driver &amp; cost</h3>' +
         kv("Driver", f.driver_name || "Not set") +
         '<div class="f-seg f-rc" style="margin-top:10px"><button data-rc="company" class="' + (f.recharge !== "driver" ? "on" : "") + '">Company cost</button><button data-rc="driver" class="' + (f.recharge === "driver" ? "on" : "") + '">Recharge driver</button></div>' +
         '<div class="btnrow" style="margin-top:10px"><button class="btn small f-driver">' + (f.driver_name ? "Change driver" : "Set driver") + "</button></div></div>" +
         '<div class="card"><h3 style="margin-top:0">Letters</h3>' + ((f.letters || []).length ? '<div class="f-lets">' + f.letters.slice().reverse().map(function (l) {
-          var isPdf = /\.pdf$/i.test(l.path || "");
-          return '<a href="' + esc(l.url || "#") + '" target="_blank" rel="noopener" style="' + (l.url && !isPdf ? "background-image:url('" + esc(l.url) + "')" : "") + '">' + (isPdf ? "PDF · " : "") + esc(dt(l.at)) + "</a>";
+          var paths = l.paths || [l.path], urls = l.urls || [l.url];
+          return '<div class="f-lgrp"><div class="pp">' + paths.map(function (p, i) {
+            var u = urls[i], isPdf = /\.pdf$/i.test(p || "");
+            return '<a href="' + esc(u || "#") + '" target="_blank" rel="noopener" style="' + (u && !isPdf ? "background-image:url('" + esc(u) + "')" : "") + '">' + (isPdf ? "PDF" : paths.length > 1 ? i + 1 : "") + "</a>";
+          }).join("") + "</div><small>" + esc(stageName(l.stage)) + " · " + esc(dt(l.at)) + (l.others ? " · also covers " + l.others + " other fine" + (l.others > 1 ? "s" : "") : "") + (l.amount ? " · " + gbp(l.amount) : "") + "</small></div>";
         }).join("") + "</div>" : '<p class="hint" style="margin:0">No letters saved yet.</p>') + "</div>" +
         (f.notes ? '<div class="card"><h3 style="margin-top:0">Notes</h3><p style="margin:0;white-space:pre-wrap">' + esc(f.notes) + "</p></div>" : "") +
         '<div class="card"><h3 style="margin-top:0">History</h3><div class="f-hl">' + hist.map(function (h) {
           return '<div class="f-hist">' + esc(h.what) + "<small>" + esc(dt(h.at)) + (h.by ? " · " + esc(h.by) : "") + "</small></div>"; }).join("") + "</div>" +
         (hist.length > 3 ? '<button class="f-more f-hmore">See all ' + hist.length + "</button>" : "") + "</div>" +
-        '<button class="f-del">Delete this fine</button>';
+        '<button class="f-del" style="color:#1E3A5C;margin-right:18px" data-merge="1">Merge with another fine</button><button class="f-del" data-del="1">Delete this fine</button>';
       var hl = el.querySelector(".f-hl"), rows = hl.querySelectorAll(".f-hist");
       for (var i = 3; i < rows.length; i++) rows[i].hidden = true;
       var hm = el.querySelector(".f-hmore"); if (hm) hm.onclick = function () { for (var j = 3; j < rows.length; j++) rows[j].hidden = false; hm.remove(); };
@@ -280,7 +434,15 @@
       el.querySelector(".f-edit").onclick = function () { edit(f, null); };
       el.querySelector(".f-driver").onclick = function () { driver(f); };
       Array.prototype.forEach.call(el.querySelectorAll("[data-rc]"), function (b) { b.onclick = function () { if (b.getAttribute("data-rc") !== (f.recharge || "company")) quickSave(f, { recharge: b.getAttribute("data-rc") }); }; });
-      el.querySelector(".f-del").onclick = function () {
+      el.querySelector("[data-merge]").onclick = function () {
+        pickFine("Merge " + (f.pcn_missing ? "ref " + (f.agent_ref || f.pcn) : f.pcn) + " with…", "Use this when two cards are the same fine (e.g. one created from the bailiff's reference before its PCN was known). The letters, references and history are combined.", f.id, function (other, ov) {
+          var keepF = other.pcn_missing && !f.pcn_missing ? f : other, dropF = keepF === f ? other : f;
+          return call({ action: "merge", into: keepF.id, from: dropF.id }).then(function (r) {
+            S.fines = S.fines.filter(function (x) { return x.id !== f.id && x.id !== other.id; }); upsert(r.fine); S.open = r.fine.id; ov.close(); draw();
+          });
+        });
+      };
+      el.querySelector("[data-del]").onclick = function () {
         var ov = overlay(head("Delete this fine?") + '<p class="hint" style="margin-top:0">' + esc(f.pcn) + ' and its letters will be removed for good. Only do this for a fine added by mistake — for a paid or cancelled fine, mark it instead.</p><div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Keep it</button><button class="btn primary f-go" style="background:#B3261E;border-color:#B3261E">Delete</button></div>');
         ov.q(".f-go").onclick = function () { var b = this; b.disabled = true; call({ action: "delete", id: f.id }).then(function () { S.fines = S.fines.filter(function (x) { return x.id !== f.id; }); S.open = null; ov.close(); draw(); }).catch(function (e) { ov.err(e.message); b.disabled = false; }); };
       };
