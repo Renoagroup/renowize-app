@@ -180,7 +180,7 @@
     var show = items.length && !onImport && (left || UP.sorting);
     if (!show) { if (pillEl) pillEl.style.display = "none"; return; }
     if (!pillEl) {
-      pillEl = document.createElement("button");
+      pillEl = document.createElement("button"); pillEl.className = "rz-upload-pill";
       pillEl.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:65;" +
         "display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 16px;border:0;border-radius:999px;background:#1E3A5C;color:#fff;" +
         "font:600 .85rem 'Instrument Sans',system-ui,sans-serif;box-shadow:0 8px 24px rgba(20,40,62,.3);cursor:pointer;white-space:nowrap";

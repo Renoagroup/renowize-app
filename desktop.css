@@ -1,0 +1,102 @@
+/* Renowize field app — computer layout (laptops and desktops, 1024px and wider).
+   Same look as the phone app (navy header, warm ground, white cards, Archivo/Instrument Sans), laid out like a web
+   dashboard: the bottom bar becomes a menu down the left, pages use the full width, and lists go into columns.
+   Phones and tablets in portrait are unchanged. */
+@media (min-width: 1024px) {
+  :root { --rz-side: 248px; }
+
+  /* ---------- frame: header across the top, menu down the left ---------- */
+  html body .app { padding-left: var(--rz-side) !important; }
+  html body .hdr { margin-left: calc(-1 * var(--rz-side)); padding-left: 24px !important; padding-right: 32px !important; min-height: 64px; }
+  html body .app .body { max-width: 1240px !important; margin: 0 auto !important; padding: 28px 40px 48px !important; }
+
+  html body .nav {
+    position: fixed !important; top: 64px; bottom: 0; left: 0; right: auto; width: var(--rz-side);
+    flex-direction: column !important; justify-content: flex-start !important; align-items: stretch !important; gap: 4px !important;
+    padding: 20px 14px !important; background: #fff !important; backdrop-filter: none !important;
+    border-top: 0 !important; border-right: 1px solid var(--rz-line2, #E8E3D9); box-shadow: none; z-index: 30; overflow-y: auto;
+  }
+  html body .nav .navbtn {
+    flex: 0 0 auto !important; max-width: none !important; width: 100%; min-height: 46px;
+    flex-direction: row !important; justify-content: flex-start !important; align-items: center; gap: 12px !important;
+    padding: 0 12px !important; border-radius: 12px; text-align: left;
+    font: 600 .94rem 'Instrument Sans', system-ui, sans-serif !important; color: var(--rz-muted, #5A6573);
+  }
+  html body .nav .navbtn .navicon { width: 32px !important; height: 32px !important; border-radius: 10px; background: transparent; transform: none; flex: 0 0 32px; }
+  html body .nav .navbtn .navicon .ic { width: 20px !important; height: 20px !important; }
+  html body .nav .navbtn:hover { background: var(--rz-ground, #F7F5F0); color: var(--rz-ink, #1F2A36); }
+  html body .nav .navbtn.active { background: #E7EDF4; color: var(--rz-navy, #1E3A5C); }
+  html body .nav .navbtn.active .navicon { background: transparent; }
+  /* "New" becomes the main button at the top of the menu */
+  html body .nav .navbtn.primary {
+    flex: 0 0 auto !important; order: -1; margin-bottom: 14px; justify-content: center !important; background: var(--rz-navy, #1E3A5C); color: #fff;
+    border-radius: 12px; min-height: 48px;
+  }
+  html body .nav .navbtn.primary:hover { background: #25476F; color: #fff; }
+  html body .nav .navbtn.primary .navicon { width: 24px !important; height: 24px !important; margin: 0 !important; background: transparent !important; flex: 0 0 24px; }
+  html body .nav .navbtn.primary .navicon .ic { width: 20px !important; height: 20px !important; }
+
+  /* ---------- page width: forms and detail pages stay readable, lists use the space ---------- */
+  html body .app .body > div { max-width: 920px; }
+  html body .app .body > div:has(> .jobsbar),
+  html body .app .body > div:has(> .dash-greet),
+  html body .app .body > div:has(> h2 + .row.linkrow),
+  html body .app .body > .rz-fines { max-width: none; }
+
+  /* hover states, since there's a mouse */
+  html body .row:not(.static):hover, html body .row.linkrow:hover { border-color: #C4CFDB; box-shadow: 0 4px 16px rgba(31, 42, 54, .06); }
+  html body .btn { cursor: pointer; }
+
+  /* ---------- Home: a dashboard grid ---------- */
+  html body .app .body > div:has(> .dash-greet) { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  html body .app .body > div:has(> .dash-greet) > * { margin: 0 !important; min-width: 0; }
+  html body .app .body > div:has(> .dash-greet) > .dash-greet { grid-column: 1 / -1; }
+  html body .app .body > div:has(> .dash-greet) > .dash-greet { order: -2; }
+  html body .app .body > div:has(> .dash-greet) > .dashcard:has(.dash-actions) { order: -1; grid-column: 1 / -1; }
+  html body .app .body > div:has(> .dash-greet) > .dashcard.attention { grid-column: 2; grid-row: span 3; }
+  html body .dash-actions { grid-template-columns: repeat(4, 1fr) !important; }
+  html body .dash-greet h2 { font-size: 1.9rem !important; }
+
+  /* ---------- Jobs: two columns of job cards, filters across the top ---------- */
+  html body .app .body > div:has(> .jobsbar) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  html body .app .body > div:has(> .jobsbar) > * { margin: 0 !important; }
+  html body .app .body > div:has(> .jobsbar) > :not(.row) { grid-column: 1 / -1; }
+  html body .jobsbar { margin: 0 0 4px !important; padding: 0 0 8px !important; top: 64px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  html body .jobsbar .search { flex: 1 1 320px; max-width: 440px; margin: 0 !important; }
+  html body .jobsbar .filters { padding: 0 !important; margin: 0 !important; }
+
+  /* ---------- Manage: tiles in three columns ---------- */
+  html body .app .body > div:has(> h2 + .row.linkrow) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  html body .app .body > div:has(> h2 + .row.linkrow) > * { margin: 0 !important; }
+  html body .app .body > div:has(> h2 + .row.linkrow) > :not(.row) { grid-column: 1 / -1; }
+  html body .app .body > div:has(> h2 + .row.linkrow) > .row { min-height: 84px; }
+
+  /* ---------- Fines ---------- */
+  html body .rz-fines .f-stats { grid-template-columns: repeat(3, minmax(0, 220px)); }
+  html body .rz-fines .f-imp { max-width: 520px; }
+  html body .rz-fines .f-strip { max-width: 680px; }
+  html body .rz-fines .f-row .t { font-size: 1.02rem; }
+  /* a fine: navy header across the top, the other cards in two columns */
+  html body .rz-fines:has(> .card.jobhero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  html body .rz-fines:has(> .card.jobhero) > * { margin: 0 !important; min-width: 0; }
+  html body .rz-fines:has(> .card.jobhero) > .back, html body .rz-fines:has(> .card.jobhero) > .card.jobhero { grid-column: 1 / -1; }
+  html body .rz-fines:has(> .card.jobhero) > .f-del { grid-column: auto; justify-self: start; }
+  html body .rz-fines .card.jobhero .f-btns { grid-template-columns: repeat(4, minmax(0, 180px)); }
+  html body .rz-fines .card.jobhero .steps { max-width: 760px; }
+  html body .rz-fines .card.jobhero .steps .step { flex: 1 1 0; }
+  /* bulk import: upload card and results side by side */
+  html body .rz-fines:has(> .f-up), html body .rz-fines:has(.f-imp + .f-pdf) { max-width: none; }
+
+  /* ---------- pop-ups and things that sat above the bottom bar ---------- */
+  html body .overlaycard { max-width: 560px; }
+  html body .sheetback { align-items: center; justify-content: center; padding-left: var(--rz-side); }
+  html body .sheet { max-width: 520px; border-radius: 20px; margin-bottom: 0; }
+  html body .toast { left: calc(var(--rz-side) + 24px) !important; right: auto !important; bottom: 24px !important; max-width: 440px; }
+  .rz-upload-pill { bottom: 24px !important; left: calc(50% + var(--rz-side) / 2) !important; }
+}
+
+/* very wide screens: three columns of jobs */
+@media (min-width: 1500px) {
+  html body .app .body > div:has(> .jobsbar) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html body .app .body { max-width: 1440px !important; }
+}
