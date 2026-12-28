@@ -157,6 +157,24 @@
     }
   } catch (e) {}
 
+  // bulk-import uploads: kept outside the screen so they survive the app re-drawing it
+  var UP = { batchId: null, items: [], busy: 0, poll: null, wasBusy: false, redraw: null, refresh: null, onFiles: null };
+  try { UP.batchId = localStorage.getItem("rzFinesBatch") || null; } catch (e) {}
+  function picker(accept, multi, camera) {
+    var inp = document.createElement("input");
+    inp.type = "file"; inp.accept = accept; if (multi) inp.multiple = true; if (camera) inp.setAttribute("capture", "environment");
+    inp.style.cssText = "position:fixed;left:-9999px;width:1px;height:1px;opacity:0";
+    inp.addEventListener("change", function () {
+      var files = Array.prototype.slice.call(inp.files || []);
+      inp.value = "";
+      if (files.length && UP.onFiles) UP.onFiles(files);
+    });
+    (document.body || document.documentElement).appendChild(inp);
+    return inp;
+  }
+  var PICK_CAM, PICK_GALLERY;
+  function pickers() { if (!PICK_CAM) { PICK_CAM = picker("image/*", false, true); PICK_GALLERY = picker("image/*", true, false); } }
+
   function mount(el) {
     var uid = el.getAttribute("data-uid");
     var token = window.__rzToken && window.__rzToken(uid);
@@ -170,6 +188,7 @@
       });
     }
     function load() {
+      if (up.items.some(function (i) { return i.state !== "ok"; })) S.view = "import";
       el.innerHTML = '<div class="f-top"><h2>Fines</h2></div><p class="hint">Loading…</p>';
       call({ action: "list" }).then(function (r) {
         S.fines = r.fines || []; S.kinds = r.kinds || {}; S.grounds = r.grounds || {}; S.settings = r.settings || {};
@@ -245,9 +264,11 @@
 
     // ---------- bulk import ----------
     var BKEY = "rzFinesBatch";
-    var up = { batchId: null, items: [], busy: 0, poll: null, first: null, wasBusy: false };
-    try { up.batchId = localStorage.getItem(BKEY) || null; } catch (e) {}
-    function setBatch(id) { up.batchId = id; up.first = null; try { if (id) localStorage.setItem(BKEY, id); else localStorage.removeItem(BKEY); } catch (e) {} }
+    var up = UP;
+    up.redraw = function () { if (document.body.contains(el) && S.view === "import") drawImport(); };
+    up.refresh = function () { if (document.body.contains(el)) refreshImport(); };
+    up.onFiles = function (files) { S.view = "import"; S.open = null; queueFiles(files); };
+    function setBatch(id) { up.batchId = id; try { if (id) localStorage.setItem(BKEY, id); else localStorage.removeItem(BKEY); } catch (e) {} }
     function refreshImport() {
       return call({ action: "import-status" }).then(function (r) {
         S.imp = r;
@@ -283,7 +304,7 @@
         '<div class="card"><h3>' + (inBatch ? "This batch: " + inBatch + " page" + (inBatch === 1 ? "" : "s") : "Add pages") + '</h3>' +
         '<p class="hint" style="margin:4px 0 0">Photograph the pages in <b>any order</b>, including the backs of pages that have writing on them. Wiz works out which pages belong to which letter and fine. About 100 pages per batch, then tap <b>Sort these</b>. It sorts in the background, so you can close the app.</p>' +
         '<div class="f-imp" style="margin-top:12px"><button class="btn primary f-cam">Take photo</button><button class="btn ghost f-pick">Choose photos</button></div>' +
-        '<input type="file" accept="image/*" capture="environment" class="f-in-cam" hidden><input type="file" accept="image/*,application/pdf" multiple class="f-in-pick" hidden>' +
+        (up.preparing ? '<p class="hint" style="margin:10px 0 0">Getting ' + up.preparing + " photos ready…</p>" : "") +
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "") + '"></span>'; }).join("") + "</div>" : "") +
@@ -304,9 +325,9 @@
             '<button class="btn ghost small" data-assign="1">File under a fine…</button>' + (fines.length ? '<button class="btn primary small" data-ok="1">Looks right</button>' : '<button class="btn ghost small" data-ign="1">Not a fine</button>') + "</div></div>";
         }).join("") + (r.review.length > 8 && !S.revAll ? '<button class="f-more f-revall">See all ' + r.review.length + "</button>" : "") + "</div>" : "");
       el.querySelector(".f-back").onclick = function () { S.view = "list"; draw(); };
-      [".f-in-cam", ".f-in-pick"].forEach(function (sel) { var inp = el.querySelector(sel); inp.onchange = function () { if (inp.files.length) queueFiles(inp.files); inp.value = ""; }; });
-      el.querySelector(".f-cam").onclick = function () { el.querySelector(".f-in-cam").click(); };
-      el.querySelector(".f-pick").onclick = function () { el.querySelector(".f-in-pick").click(); };
+      pickers();
+      el.querySelector(".f-cam").onclick = function () { PICK_CAM.click(); };
+      el.querySelector(".f-pick").onclick = function () { PICK_GALLERY.click(); };
       var ra = el.querySelector(".f-revall"); if (ra) ra.onclick = function () { S.revAll = true; drawImport(); };
       var rt = el.querySelector(".f-retry"); if (rt) rt.onclick = function (e) { e.preventDefault(); up.items.forEach(function (i) { if (i.state === "bad") i.state = "wait"; }); pump(); drawImport(); };
       var cl = el.querySelector(".f-close"); if (cl) cl.onclick = function () {
@@ -341,7 +362,7 @@
             if (/^data:image/.test(arr[0])) thumbOf(arr[0], function (t) { it.thumb = t; });
             return call({ action: "import-page", batchId: up.batchId, image: arr[0] }).then(function (r) { if (!up.batchId) setBatch(r.batchId); });
           }).then(function () { it.state = "ok"; it.file = null; }, function () { it.state = "bad"; })
-            .then(function () { up.busy--; pump(); if (S.view === "import") drawImport(); if (!up.busy) refreshImport(); });
+            .then(function () { up.busy--; pump(); if (up.redraw) up.redraw(); if (!up.busy && up.refresh) up.refresh(); });
         })(it);
       }
     }
