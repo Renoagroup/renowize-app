@@ -1,112 +1,172 @@
-/* Renowize field app — computer layout (laptops and desktops, 1024px and wider).
-   Same look as the phone app (navy header, warm ground, white cards, Archivo/Instrument Sans), laid out like a web
-   dashboard: the bottom bar becomes a menu down the left, pages use the full width, and lists go into columns.
-   Phones and tablets in portrait are unchanged. */
+/* Renowize field app — computer layout (1024px and wider): "Navy operations board" (approved 28 Dec 2026).
+   A navy menu down the left (name at the top, Create button, pages, signed-in person at the bottom), a white top bar with
+   the page title, and pages laid out like an operations board: a job board in columns by status, jobs listed down the
+   left of a job, headline numbers across the top of Home. Phones keep their own layout (same colours, from theme.css). */
 @media (min-width: 1024px) {
-  :root { --rz-side: 248px; }
+  :root { --rz-side: 256px; --rz-jl: 300px; }
 
-  /* ---------- frame: header across the top, menu down the left ---------- */
+  /* ---------- frame ---------- */
   html body .app { padding-left: var(--rz-side) !important; }
-  html body .hdr { margin-left: calc(-1 * var(--rz-side)); padding-left: 24px !important; padding-right: 32px !important; min-height: 64px; }
-  html body .app .body { max-width: 1240px !important; margin: 0 auto !important; padding: 28px 40px 48px !important; }
+  html body .hdr { margin-left: 0; background: #fff !important; color: var(--rz-ink); border-bottom: 1px solid var(--rz-line2); min-height: 64px; padding: 0 32px !important; box-shadow: none; gap: 16px; }
+  html body .hdr .hdr-brand { display: none; }
+  html body .hdr .rz-crumb { display: block; flex: 1; min-width: 0; font: 700 1.1rem 'Archivo', sans-serif; color: var(--rz-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body .hdr .hdr-who { color: var(--rz-muted); }
+  html body .hdr .hdr-account { border: 1.5px solid var(--rz-line); color: var(--rz-ink); background: #fff; }
+  html body .hdr .hdr-account svg { stroke: currentColor; }
+  html body .hdr .hdr-ai { background: var(--rz-ground); color: var(--rz-ink); border-color: var(--rz-line); }
+  html body .app .body { max-width: 1320px !important; margin: 0 auto !important; padding: 28px 36px 56px !important; }
 
+  /* ---------- navy menu ---------- */
   html body .nav {
-    position: fixed !important; top: 64px; bottom: 0; left: 0; right: auto; width: var(--rz-side);
+    position: fixed !important; top: 0; bottom: 0; left: 0; right: auto; width: var(--rz-side); z-index: 40; overflow-y: auto;
     flex-direction: column !important; justify-content: flex-start !important; align-items: stretch !important; gap: 4px !important;
-    padding: 20px 14px !important; background: #fff !important; backdrop-filter: none !important;
-    border-top: 0 !important; border-right: 1px solid var(--rz-line2, #E8E3D9); box-shadow: none; z-index: 30; overflow-y: auto;
+    padding: 24px 16px 16px !important; background: var(--rz-navy) !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none;
   }
+  html body .nav .rz-brand { display: block; order: -3; padding: 0 12px 20px; }
+  html body .nav .rz-brand .w { font: 800 1.25rem 'Archivo', sans-serif; letter-spacing: .06em; color: #fff; }
+  html body .nav .rz-brand .s { font-size: .75rem; color: #9FB0C6; margin-top: 4px; }
   html body .nav .navbtn, html body .nav.nav-owner .navbtn {
-    flex: 0 0 auto !important; max-width: none !important; width: 100%; min-height: 46px;
+    flex: 0 0 auto !important; max-width: none !important; width: 100%; min-height: 44px;
     flex-direction: row !important; justify-content: flex-start !important; align-items: center; gap: 12px !important;
-    padding: 0 12px !important; border-radius: 12px; text-align: left;
-    font: 600 .94rem 'Instrument Sans', system-ui, sans-serif !important; color: var(--rz-muted, #5A6573);
+    padding: 0 12px !important; border-radius: 10px; text-align: left; background: transparent;
+    font: 500 .95rem 'Instrument Sans', system-ui, sans-serif !important; color: #C9D4E2 !important;
   }
-  html body .nav .navbtn .navicon, html body .nav.nav-owner .navbtn .navicon { width: 32px !important; height: 32px !important; border-radius: 10px; background: transparent; transform: none; flex: 0 0 32px; }
-  html body .nav .navbtn .navicon .ic { width: 20px !important; height: 20px !important; }
-  html body .nav .navbtn:hover { background: var(--rz-ground, #F7F5F0); color: var(--rz-ink, #1F2A36); }
-  html body .nav .navbtn.active { background: #E7EDF4; color: var(--rz-navy, #1E3A5C); }
-  html body .nav .navbtn.active .navicon { background: transparent; }
-  /* "New" becomes the main button at the top of the menu */
+  html body .nav .navbtn .navicon, html body .nav.nav-owner .navbtn .navicon { width: 24px !important; height: 24px !important; border-radius: 0; background: transparent !important; transform: none; flex: 0 0 24px; color: inherit; }
+  html body .nav .navbtn .navicon .ic { width: 20px !important; height: 20px !important; stroke: currentColor; }
+  html body .nav .navbtn:hover { background: rgba(255,255,255,.07); color: #fff !important; }
+  html body .nav .navbtn.active { background: rgba(255,255,255,.13); color: #fff !important; font-weight: 600 !important; }
+  html body .nav .navbtn { position: relative; }
+  html body .nav .navbtn .navicon { position: static !important; }
+  html body .nav .navbadge { position: absolute; top: 50%; right: 12px; left: auto; transform: translateY(-50%); border: 0; background: var(--rz-clay); min-width: 22px; height: 20px; border-radius: 999px; font-size: 11px; padding: 0 7px; }
+  html body .nav .navbtn.primary .navicon { box-shadow: none !important; }
+  html body .nav .navbtn.primary .navicon svg { stroke: #fff !important; }
+  /* Create: the clay button under the name */
   html body .nav .navbtn.primary, html body .nav.nav-owner .navbtn.primary {
-    flex: 0 0 auto !important; order: -1; font-size: 1rem !important; margin-bottom: 14px; justify-content: center !important; background: var(--rz-navy, #1E3A5C); color: #fff;
-    border-radius: 12px; min-height: 48px;
+    order: -2; min-height: 46px; margin-bottom: 18px; justify-content: center !important; gap: 8px !important;
+    background: var(--rz-clay) !important; color: #fff !important; font-weight: 600 !important; font-size: 1rem !important;
   }
-  html body .nav .navbtn.primary:hover { background: #25476F; color: #fff; }
-  html body .nav .navbtn.primary .navicon { width: 24px !important; height: 24px !important; margin: 0 !important; background: transparent !important; flex: 0 0 24px; }
+  html body .nav .navbtn.primary:hover { background: #AD5B35 !important; }
+  html body .nav .navbtn.primary .navicon { width: 20px !important; height: 20px !important; flex: 0 0 20px; margin: 0 !important; background: transparent !important; }
   html body .nav .navbtn.primary .navicon .ic { width: 20px !important; height: 20px !important; }
+  html body .nav .rz-me { display: flex; order: 99; margin-top: auto; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.06); color: #fff; }
+  html body .nav .rz-me .av { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background: var(--rz-clay); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  html body .nav .rz-me .nm { display: flex; flex-direction: column; min-width: 0; font-size: .85rem; }
+  html body .nav .rz-me .nm i { font-style: normal; color: #9FB0C6; font-size: .78rem; }
 
-  /* ---------- page width: forms and detail pages stay readable, lists use the space ---------- */
-  html body .app .body > div { max-width: 920px; }
+  /* ---------- page widths ---------- */
+  html body .app .body > div { max-width: 960px; }
   html body .app .body > div:has(> .jobsbar),
   html body .app .body > div:has(> .dash-greet),
   html body .app .body > div:has(> h2 + .row.linkrow),
+  html body .app .body > div:has(> .card.jobhero),
   html body .app .body > .rz-fines { max-width: none; }
+  html body .app .body h2 { font-size: 1.9rem; }
+  html body .btn { cursor: pointer; min-height: 44px; }
 
-  /* hover states, since there's a mouse */
-  html body .row:not(.static):hover, html body .row.linkrow:hover { border-color: #C4CFDB; box-shadow: 0 4px 16px rgba(31, 42, 54, .06); }
-  html body .btn { cursor: pointer; }
-
-  /* ---------- Home: a dashboard grid ----------
-     The To-do card sits outside the dashboard block, so the block is "unwrapped" (display:contents) and every card is laid
-     out on one grid: greeting and quick actions across the top, any alert (e.g. a new website lead) as a full-width banner,
-     then Today | To-do and Needs attention | This week. */
-  html body .app .body:has(> div > .dash-greet) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 16px; align-content: start; align-items: start; }
+  /* ---------- Home: numbers across the top, job board left, today / attention / to-do right ---------- */
+  html body .app .body:has(> div > .dash-greet) { display: grid !important; grid-template-columns: minmax(0, 1fr) 330px; grid-auto-flow: row dense; gap: 20px; align-content: start; align-items: start; }
   html body .app .body > div:has(> .dash-greet) { display: contents; }
   html body .app .body:has(> div > .dash-greet) > *, html body .app .body > div:has(> .dash-greet) > * { margin: 0 !important; min-width: 0; max-width: none; }
   html body .app .body:has(> div > .dash-greet) > .rz-todo-mini:empty { display: none; }
   html body .dash-greet { order: 1; grid-column: 1 / -1; }
-  html body .dashcard:has(.dash-actions) { order: 2; grid-column: 1 / -1; }
+  html body .dash-greet h2 { font-size: 2rem !important; margin: 0; }
+  html body .rz-kpis { order: 2; grid-column: 1 / -1; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 16px; }
+  html body .rz-kpis.n4 { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); }
+  html body .rz-kpis.n3 { grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); }
+  html body .rz-kpis .k { padding: 18px 22px; }
+  html body .rz-kpis .k.hero { grid-column: auto; }
+  html body .rz-kpis .k b { font-size: 1.75rem; }
+  html body .rz-kpis .k.hero b { font-size: 2.1rem; }
   html body .dashcard.alert { order: 3; grid-column: 1 / -1; }
-  html body .dashcard:has(+ .dashcard .dash-actions), html body .dashcard:has(+ .dashcard.alert + .dashcard .dash-actions) { order: 4; grid-column: 1; }
-  html body .app .body:has(> div > .dash-greet) > .rz-todo-mini { order: 4; grid-column: 2; }
-  html body .app .body:has(> div > .dash-greet) > .rz-todo-mini, html body .dashcard:has(+ .dashcard .dash-actions), html body .dashcard:has(+ .dashcard.alert + .dashcard .dash-actions) { align-self: stretch; }
-  html body .rz-todo-mini .tm { height: 100%; }
-  html body .dashcard.attention { order: 5; grid-column: 1; }
-  html body .app .body > div:has(> .dash-greet) > .dashcard:last-child:not(.attention):not(.alert) { order: 5; grid-column: 2; }
+  html body .dashcard:has(.dash-actions) { order: 4; grid-column: 1 / -1; padding: 14px 16px; }
+  html body .dashcard:has(.dash-actions) > h3 { display: none; }
   html body .dash-actions { grid-template-columns: repeat(4, 1fr) !important; }
-  html body .dash-greet h2 { font-size: 1.9rem !important; }
+  html body .rz-board.mini { order: 5; grid-column: 1; grid-row: span 6; }
+  html body .dashcard:has(+ .dashcard .dash-actions), html body .dashcard:has(+ .dashcard.alert + .dashcard .dash-actions) { order: 6; grid-column: 2; }
+  html body .dashcard.attention { order: 7; grid-column: 2; }
+  html body .app .body:has(> div > .dash-greet) > .rz-todo-mini { order: 8; grid-column: 2; }
+  html body .app .body > div:has(> .dash-greet) > .dashcard:last-child:not(.attention):not(.alert) { order: 9; grid-column: 2; }
 
-  /* ---------- Jobs: two columns of job cards, filters across the top ---------- */
+  /* ---------- job board ---------- */
+  html body .rz-board { display: block; min-width: 0; }
+  html body .rz-board .bh { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+  html body .rz-board .bh h3 { margin: 0; font: 700 1.1rem 'Archivo', sans-serif; text-transform: none; letter-spacing: 0; color: var(--rz-ink); }
+  html body .rz-board .lnk { border: 0; background: none; font: 600 .9rem 'Instrument Sans', sans-serif; color: var(--rz-clay); cursor: pointer; padding: 6px 0; }
+  html body .rz-board .cols { display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 4px; }
+  html body .rz-board.mini .cols { grid-template-columns: repeat(5, minmax(128px, 1fr)); gap: 10px; }
+  html body .rz-board .col { background: #EFEBE3; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  html body .rz-board .ch { display: flex; align-items: center; gap: 8px; padding: 2px 4px; font: 700 .9rem 'Instrument Sans', sans-serif; color: var(--rz-ink); }
+  html body .rz-board .ch i { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+  html body .rz-board .ch span { margin-left: auto; color: #fff; font-size: .75rem; border-radius: 999px; padding: 1px 8px; }
+  html body .rz-board .jc { display: flex; flex-direction: column; gap: 6px; text-align: left; background: #fff; border: 0; border-radius: 12px; padding: 12px 14px; box-shadow: var(--rz-shadow); cursor: pointer; font: inherit; color: var(--rz-ink); min-width: 0; }
+  html body .rz-board .jc:hover { box-shadow: 0 2px 4px rgba(31,42,54,.07), 0 8px 24px rgba(31,42,54,.1); }
+  html body .rz-board .jc .r { font-size: .75rem; font-weight: 600; color: var(--rz-muted); }
+  html body .rz-board .jc .t { font: 700 .9rem/1.3 'Archivo', sans-serif; overflow-wrap: break-word; hyphens: auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  html body .rz-board.mini .jc .t { -webkit-line-clamp: 2; font-size: .84rem; }
+  html body .rz-board .jc .m { font-size: .78rem; color: var(--rz-muted); }
+  html body .rz-board .jc .v { font: 800 .95rem 'Archivo', sans-serif; }
+  html body .rz-board .none { border: 1.5px dashed #D8D1C3; border-radius: 12px; padding: 16px 8px; text-align: center; font-size: .82rem; color: var(--rz-muted); }
+  html body .rz-board .more { border: 0; background: transparent; font: 600 .82rem 'Instrument Sans', sans-serif; color: var(--rz-clay); cursor: pointer; padding: 4px; }
+
+  /* ---------- Jobs: Board / List switch; the board replaces the cards ---------- */
   html body .app .body > div:has(> .jobsbar) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
   html body .app .body > div:has(> .jobsbar) > * { margin: 0 !important; }
   html body .app .body > div:has(> .jobsbar) > :not(.row) { grid-column: 1 / -1; }
-  html body .jobsbar { margin: 0 0 4px !important; padding: 0 0 8px !important; top: 64px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  html body .jobsbar .search { flex: 1 1 320px; max-width: 440px; margin: 0 !important; }
+  html body .jobsbar { margin: 0 0 6px !important; padding: 0 0 8px !important; top: 64px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--rz-ground); }
+  html body .jobsbar .search { flex: 1 1 320px; max-width: 440px; margin: 0 !important; background: #fff; border: 1.5px solid var(--rz-line); }
   html body .jobsbar .filters { padding: 0 !important; margin: 0 !important; }
+  html body .rz-view { display: flex; gap: 2px; background: #EFEBE3; border-radius: 12px; padding: 4px; }
+  html body .rz-view button { height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font: 600 .9rem 'Instrument Sans', sans-serif; color: var(--rz-muted); cursor: pointer; }
+  html body .rz-view button.on { background: #fff; color: var(--rz-ink); box-shadow: var(--rz-shadow); }
+  html body .rz-boardmode > .row, html body .rz-boardmode .jobsbar .filters { display: none !important; }
 
-  /* ---------- Manage: tiles in three columns ---------- */
-  html body .app .body > div:has(> h2 + .row.linkrow) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  /* ---------- a job: all jobs down the left, the job's cards in two columns under the navy header ---------- */
+  html body .rz-jobside { font-family: 'Instrument Sans', system-ui, sans-serif; display: flex; flex-direction: column; position: fixed; top: 64px; bottom: 0; left: var(--rz-side); width: var(--rz-jl); z-index: 15; background: #fff; border-right: 1px solid var(--rz-line2); }
+  html body .rz-jobside .sh { padding: 18px 18px 10px; font-size: .75rem; font-weight: 700; letter-spacing: .07em; color: var(--rz-muted); }
+  html body .rz-jobside .sq { display: flex; align-items: center; gap: 8px; margin: 0 14px 10px; padding: 0 12px; height: 40px; border-radius: 10px; background: var(--rz-ground); color: var(--rz-muted); }
+  html body .rz-jobside .sq input { border: 0; background: transparent; min-height: 0; height: 36px; padding: 0; font-size: .9rem; flex: 1; outline: 0; }
+  html body .rz-jobside .sl { overflow-y: auto; flex: 1; }
+  html body .rz-jobside .si { display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid transparent; border-bottom: 1px solid #F0ECE4; background: #fff; padding: 12px 16px; cursor: pointer; font: inherit; color: var(--rz-ink); }
+  html body .rz-jobside .si:hover { background: var(--rz-ground); }
+  html body .rz-jobside .si.on { background: #FBF1EB; border-left-color: var(--rz-clay); }
+  html body .rz-jobside .si .r { display: flex; justify-content: space-between; gap: 8px; font-size: .74rem; font-weight: 600; color: var(--rz-muted); }
+  html body .rz-jobside .si .r em { font-style: normal; }
+  html body .rz-jobside .si .t { display: block; margin-top: 3px; font-size: .88rem; font-weight: 600; line-height: 1.3; }
+  html body .rz-jobside .none { padding: 16px; color: var(--rz-muted); font-size: .85rem; }
+  html.rz-has-side body .app .body { max-width: none !important; margin: 0 !important; padding-left: calc(var(--rz-jl) + 32px) !important; padding-right: 32px !important; }
+  html body .app .body > div:has(> .card.jobhero):not(.rz-fines) { columns: 2; column-gap: 20px; }
+  html body .app .body > div:has(> .card.jobhero):not(.rz-fines) > * { break-inside: avoid; }
+  html body .app .body > div:has(> .card.jobhero):not(.rz-fines) > .back,
+  html body .app .body > div:has(> .card.jobhero):not(.rz-fines) > .card.jobhero { column-span: all; }
+  html body .card.jobhero { padding: 26px 30px; margin-bottom: 20px; }
+  html body .card.jobhero h2 { font-size: 2rem; }
+
+  /* ---------- Calendar: month on the left, the chosen day's jobs on the right ---------- */
+  html body .app .body > div:has(> .card > .calhead) { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 24px; row-gap: 10px; align-items: start; }
+  html body .app .body > div:has(> .card > .calhead) > * { grid-column: 2; margin: 0 !important; min-width: 0; }
+  html body .app .body > div:has(> .card > .calhead) > .card:has(> .calhead) { grid-column: 1; grid-row: 1 / span 40; margin: 0 !important; padding: 20px; }
+  html body .app .body > div:has(> .card > .calhead) > .dayhead { font: 700 1.1rem 'Archivo', sans-serif; color: var(--rz-ink); text-transform: none; letter-spacing: 0; margin: 4px 0 4px !important; }
+
+  /* ---------- Manage: tiles in three columns with an icon ---------- */
+  html body .app .body > div:has(> h2 + .row.linkrow) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
   html body .app .body > div:has(> h2 + .row.linkrow) > * { margin: 0 !important; }
   html body .app .body > div:has(> h2 + .row.linkrow) > :not(.row) { grid-column: 1 / -1; }
-  html body .app .body > div:has(> h2 + .row.linkrow) > .row { min-height: 84px; }
+  html body .app .body > div:has(> h2 + .row.linkrow) > .row { min-height: 92px; display: flex; align-items: center; gap: 0; padding-left: 18px; }
+  html body .rz-tic { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+  html body .row.linkrow.has-new { box-shadow: 0 0 0 2px var(--rz-clay); background: #fff; }
 
-  /* ---------- Fines ---------- */
-  html body .rz-fines .f-stats { grid-template-columns: repeat(3, minmax(0, 220px)); }
+  /* ---------- Fines (the rest of the fines look is in fines.js) ---------- */
   html body .rz-fines .f-imp { max-width: 520px; }
   html body .rz-fines .f-strip { max-width: 680px; }
-  html body .rz-fines .f-row .t { font-size: 1.02rem; }
-  /* a fine: navy header across the top, the other cards in two columns */
-  html body .rz-fines:has(> .card.jobhero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-  html body .rz-fines:has(> .card.jobhero) > * { margin: 0 !important; min-width: 0; }
-  html body .rz-fines:has(> .card.jobhero) > .back, html body .rz-fines:has(> .card.jobhero) > .card.jobhero { grid-column: 1 / -1; }
-  html body .rz-fines:has(> .card.jobhero) > .f-del { grid-column: auto; justify-self: start; }
-  html body .rz-fines .card.jobhero .f-btns { grid-template-columns: repeat(4, minmax(0, 180px)); }
-  html body .rz-fines .card.jobhero .steps { max-width: 760px; }
-  html body .rz-fines .card.jobhero .steps .step { flex: 1 1 0; }
-  /* bulk import: upload card and results side by side */
-  html body .rz-fines:has(> .f-up), html body .rz-fines:has(.f-imp + .f-pdf) { max-width: none; }
 
-  /* ---------- pop-ups and things that sat above the bottom bar ---------- */
-  html body .overlaycard { max-width: 560px; }
+  /* ---------- pop-ups ---------- */
+  html body .overlaycard { max-width: 600px; }
   html body .sheetback { align-items: center; justify-content: center; padding-left: var(--rz-side); }
   html body .sheet { max-width: 520px; border-radius: 20px; margin-bottom: 0; }
   html body .toast { left: calc(var(--rz-side) + 24px) !important; right: auto !important; bottom: 24px !important; max-width: 440px; }
   .rz-upload-pill { bottom: 24px !important; left: calc(50% + var(--rz-side) / 2) !important; }
 }
 
-/* very wide screens: three columns of jobs */
 @media (min-width: 1500px) {
   html body .app .body > div:has(> .jobsbar) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  html body .app .body { max-width: 1440px !important; }
 }

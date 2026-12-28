@@ -127,3 +127,55 @@ html body .jobsbar .filters{margin-bottom:0;padding-bottom:10px}
 /* Manage: a section with something new (e.g. website leads) gets the same red badge as the menu */
 html body .row.linkrow.has-new{border-color:#F0C6C0;background:#FDF3F1}
 html body .tilebadge{display:inline-flex;align-items:center;margin-left:8px;padding:2px 8px;border-radius:999px;background:#C0392B;color:#fff;font:700 .68rem 'Instrument Sans',system-ui,sans-serif;vertical-align:middle;line-height:1.4}
+
+/* ===== Navy operations board (v2) — approved 28 Dec 2026 =====
+   Navy for structure, clay for the main action, warm cream ground, white cards with a soft shadow (no borders),
+   Archivo headings and numbers, rounded pill filters, yellow number plates. Applies on phones and computers. */
+:root{--rz-shadow:0 1px 2px rgba(31,42,54,.06),0 4px 16px rgba(31,42,54,.05)}
+html body h2{font-weight:800}
+html body .card{border:0;border-radius:16px;box-shadow:var(--rz-shadow)}
+html body .row{border:0;border-radius:16px;box-shadow:var(--rz-shadow)}
+html body .row:not(.static):hover,html body .row.linkrow:hover{box-shadow:0 2px 4px rgba(31,42,54,.07),0 8px 24px rgba(31,42,54,.08)}
+html body .row-total{font-weight:800}
+html body .empty{border:1.5px dashed #D8D1C3;border-radius:16px}
+html body .btn{border-radius:10px;font-weight:600}
+html body .btn.primary{background:var(--rz-clay);color:#fff}
+html body .btn.primary:hover{background:#AD5B35}
+html body .btn.ghost{border:1.5px solid var(--rz-line);background:#fff;color:var(--rz-ink)}
+html body .chip{border:1.5px solid var(--rz-line);border-radius:999px;font-weight:600;color:var(--rz-ink)}
+html body .chip.on{background:var(--rz-ink);border-color:var(--rz-ink)}
+html body .back{color:var(--rz-muted)}
+html body .nav .navbtn.primary .navicon{background:var(--rz-clay) !important}
+html body .navbadge{background:var(--rz-clay);border-color:transparent}
+
+/* job page: navy header card, numbered progress, clay main button */
+html body .card.jobhero{border-radius:20px;padding:22px}
+html body .card.jobhero h2{font-weight:800;font-size:1.7rem}
+html body .card.jobhero .btn.primary{background:var(--rz-clay);color:#fff}
+html body .card.jobhero .btn.primary:hover{background:#AD5B35}
+html body .card.jobhero .btn.primary~.btn.primary:not(.end),html body .card.jobhero .btnrow~.btnrow .btn.primary:not(.end){background:transparent;border:1.5px solid rgba(255,255,255,.35);color:#fff}
+html body .card.jobhero .steps{counter-reset:rzst;display:flex;gap:6px;flex-wrap:wrap}
+html body .card.jobhero .step{counter-increment:rzst;flex:1 1 0;min-width:96px;background:transparent;border:0;color:#9FB0C6;justify-content:flex-start;gap:8px;padding:0 4px;font-size:.8rem;font-weight:500;border-radius:10px}
+html body .card.jobhero .step::before{content:counter(rzst);width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:rgba(255,255,255,.15);color:#C9D4E2;display:flex;align-items:center;justify-content:center;font:700 .78rem 'Instrument Sans',sans-serif}
+html body .card.jobhero .step.done{background:transparent;color:#fff;font-weight:600}
+html body .card.jobhero .step.done::before{background:#fff;color:var(--rz-navy)}
+html body .card.jobhero .step:hover{background:rgba(255,255,255,.08)}
+
+/* home */
+html body .dash-greet h2{font-weight:800;font-size:1.8rem}
+html body .dash-act{border:0;box-shadow:var(--rz-shadow)}
+html body .dashcard.attention{border:0;background:#fff;box-shadow:var(--rz-shadow)}
+html body .dashcard.attention .attn-note{color:#9A4A12}
+html body .dashcard.alert{border:0;background:#FBF1EB}
+html body .dashcard.alert .dash-alert-dot{background:var(--rz-clay)}
+.rz-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.rz-kpis .k{display:flex;flex-direction:column;gap:2px;background:#fff;border:0;border-radius:16px;box-shadow:var(--rz-shadow);padding:14px 16px;text-align:left;font:inherit;color:var(--rz-ink);min-width:0}
+.rz-kpis button.k{cursor:pointer}
+.rz-kpis .k .l{font-size:.78rem;color:var(--rz-muted)}
+.rz-kpis .k b{font:800 1.45rem 'Archivo',sans-serif;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rz-kpis .k b.warn{color:#9A4A12}.rz-kpis .k b.bad{color:#A4281D}.rz-kpis .k b.clay{color:var(--rz-clay)}
+.rz-kpis .k .s{font-size:.76rem;color:var(--rz-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rz-kpis .k.hero{background:var(--rz-navy);color:#fff;grid-column:1/-1}
+.rz-kpis .k.hero .l{color:#9FB0C6}.rz-kpis .k.hero .s{color:#C9D4E2}
+.rz-kpis .k.hero b{font-size:1.9rem}
+.rz-brand,.rz-me,.rz-crumb,.rz-view,.rz-board,.rz-jobside{display:none}

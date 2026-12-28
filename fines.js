@@ -29,6 +29,12 @@
     if (k === "bus_lane") return f.london === false ? "TE13" : "PE3";
     return "PE3";
   }
+  function plate(v) { return v ? '<span class="f-plate">' + String(v).replace(/[&<>"]/g, "") + "</span>" : '<span class="f-plate none">No reg</span>'; }
+  function stageCls(f) {
+    if (!isOpen(f)) return "s-done";
+    var st = f.stage || "";
+    return /enforce|warrant/.test(st) ? "s-bailiff" : /order/.test(st) ? "s-court" : /charge|cc/.test(st) ? "s-cc" : /nto|owner/.test(st) ? "s-nto" : /reject/.test(st) ? "s-rej" : "s-pcn";
+  }
   function isOpen(f) { return f.status === "open" || f.status === "challenging"; }
 
   var css =
@@ -87,6 +93,44 @@
     ".rz-fines .f-lgrp .pp{display:flex;gap:4px}.rz-fines .f-lets .pp a{width:56px;height:74px}" +
     ".f-ov .f-pick{max-height:46vh;overflow:auto;margin-top:8px}.f-ov .f-pick .f-opt{margin-top:6px}" +
     "@keyframes fSpin{to{transform:rotate(360deg)}}";
+  // navy operations board look (v2): navy total, number plates, stage pills, table + side-by-side on computers
+  css +=
+    ".rz-fines .f-top{align-items:flex-end;flex-wrap:wrap}.rz-fines .f-tt{min-width:0}.rz-fines .f-sub{margin:2px 0 0;font-size:.85rem;color:var(--rz-muted,#5A6573)}" +
+    ".rz-fines .f-acts{display:flex;gap:8px;align-items:center}.rz-fines .f-acts .btn{margin:0;width:auto;min-height:44px}.rz-fines .f-gear{width:44px;height:44px;border:1.5px solid var(--rz-line,#E3DED3)}" +
+    ".rz-fines .f-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rz-fines .f-stat:not(.hero){padding:12px}.rz-fines .f-stat:not(.hero) span:last-child{display:none}" +
+    ".rz-fines .f-stat{border:0;border-radius:16px;box-shadow:var(--rz-shadow);padding:14px 16px;display:flex;flex-direction:column;gap:2px}" +
+    ".rz-fines .f-stat span{font-size:.76rem}.rz-fines .f-stat b{font:800 1.5rem 'Archivo',sans-serif;color:var(--rz-ink,#1F2A36)}" +
+    ".rz-fines .f-stat.red b{color:#A4281D}.rz-fines .f-stat.amber b{color:#9A4A12}" +
+    ".rz-fines .f-stat.hero{grid-column:1/-1;background:var(--rz-navy,#1E3A5C);color:#fff}.rz-fines .f-stat.hero span{color:#C9D4E2}.rz-fines .f-stat.hero b{color:#fff;font-size:1.9rem}" +
+    ".rz-fines .f-stat.on{box-shadow:0 0 0 2px var(--rz-clay,#C2693F)}" +
+    ".f-plate{display:inline-block;font:700 .78rem 'Instrument Sans',sans-serif;letter-spacing:.06em;background:#FCE9A6;color:#1F2A36;border-radius:6px;padding:3px 8px;white-space:nowrap}.f-plate.none{background:#EFEBE3;color:#5A6573;letter-spacing:0;font-weight:600}" +
+    ".rz-fines .f-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}.rz-fines .f-row .main{grid-column:1}.rz-fines .f-row .r{grid-column:2;grid-row:1}" +
+    ".rz-fines .f-row .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rz-fines .f-row .tags .pill{margin:0}.rz-fines .f-row.on{background:#FBF1EB}" +
+    ".f-stage.pill{background:#EAF0F7;color:#3E6FA5}.f-stage.s-nto{background:#F6EDD9;color:#7A5A0C}.f-stage.s-cc{background:#FCEFE3;color:#9A4A12}.f-stage.s-court{background:#FBE9E7;color:#A4281D}" +
+    ".f-stage.s-bailiff{background:#F3E1F0;color:#7B2A6B}.f-stage.s-rej{background:#E9ECF0;color:#1E3A5C}.f-stage.s-done{background:#E6F2EA;color:#2E7D4F}" +
+    ".rz-fines .f-th{display:none}" +
+    ".rz-fines .card.jobhero .steps .step{white-space:normal;line-height:1.2;min-width:0;flex:1 1 calc(33.3% - 6px);padding:4px}" +
+    ".rz-fines .f-row .f-stage{white-space:normal;line-height:1.25}" +
+    "@media (min-width:1024px){" +
+    ".rz-fines .f-top h2{font-size:1.9rem}" +
+    ".rz-fines .f-stats{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:16px}.rz-fines .f-stat,.rz-fines .f-stat:not(.hero){padding:18px 22px}.rz-fines .f-stat:not(.hero) span:last-child{display:block}.rz-fines .f-stat.hero{grid-column:auto}.rz-fines .f-stat b{font-size:1.75rem}.rz-fines .f-stat.hero b{font-size:2.1rem}" +
+    ".rz-fines .f-table{padding:6px 0}.rz-fines .f-th{display:grid;grid-template-columns:minmax(0,1.6fr) 110px 150px 170px 110px;gap:14px;padding:10px 20px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rz-muted,#5A6573);border-bottom:1px solid var(--rz-line,#E3DED3)}" +
+    ".rz-fines .f-th span:last-child{text-align:right}" +
+    ".rz-fines .f-row{grid-template-columns:minmax(0,1.6fr) 110px 150px 170px 110px;gap:14px;align-items:center;padding:14px 20px;border-top:1px solid #F0ECE4}" +
+    ".rz-fines .f-row:hover{background:var(--rz-ground,#F7F5F0)}.rz-fines .f-row.on{background:#FBF1EB;box-shadow:inset 4px 0 0 var(--rz-clay,#C2693F)}" +
+    ".rz-fines .f-row .main,.rz-fines .f-row .r{grid-column:auto;grid-row:auto}.rz-fines .f-row .tags{display:contents}.rz-fines .f-row .r{font-size:1rem;font-weight:800}" +
+    ".rz-fines .f-row .f-plate{justify-self:start}.rz-fines .f-row .f-stage,.rz-fines .f-row .f-due{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis}" +
+    ".rz-fines .f-more{margin:0 20px}" +
+    ".rz-fines .f-split{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:22px;align-items:start}" +
+    ".rz-fines .f-split .f-l>.back{display:none}" +
+    ".rz-fines .f-split .f-th,.rz-fines .f-split .f-row{grid-template-columns:minmax(0,1.4fr) 104px 140px 100px}.rz-fines .f-split .f-th span:nth-child(4),.rz-fines .f-split .f-row .f-due{display:none}" +
+    ".rz-fines .f-split .f-stats{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr))}" +
+    ".rz-fines .f-split .f-d{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow-y:auto;border-radius:20px}" +
+    ".rz-fines .f-split .f-d .back{padding:0 0 10px}" +
+    ".rz-fines .f-split .f-d .f-btns{grid-template-columns:1fr 1fr}" +
+    ".rz-fines:has(> .card.jobhero){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.rz-fines:has(> .card.jobhero)>*{margin:0!important;min-width:0}" +
+    ".rz-fines:has(> .card.jobhero)>.back,.rz-fines:has(> .card.jobhero)>.card.jobhero{grid-column:1/-1}" +
+    "}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   // ---------- shared bits ----------
@@ -271,19 +315,30 @@
       });
     }
     function byId(id) { return S.fines.filter(function (f) { return f.id === id; })[0]; }
-    function draw() { setTimeout(updatePill, 0); if (S.view === "import") drawImport(); else if (S.open && byId(S.open)) drawFine(byId(S.open)); else { S.open = null; drawList(); } window.scrollTo(0, 0); }
+    function wide() { return window.matchMedia && window.matchMedia("(min-width: 1180px)").matches; }
+    function draw() { setTimeout(updatePill, 0); if (S.view === "import") drawImport(); else if (S.open && byId(S.open)) { if (wide()) drawSplit(byId(S.open)); else drawFine(byId(S.open)); } else { S.open = null; drawList(); } window.scrollTo(0, 0); }
+    // computer: the list stays on the left and the open fine shows beside it
+    function drawSplit(f) {
+      var root = el;
+      root.innerHTML = '<div class="f-split"><div class="f-l"></div><div class="f-d"></div></div>';
+      try { el = root.querySelector(".f-l"); drawList(); el = root.querySelector(".f-d"); drawFine(f); } finally { el = root; }
+      var b = root.querySelector(".f-d .f-back"); if (b) b.textContent = "✕ Close";
+    }
+    function relist() { if (S.view !== "import" && S.open && byId(S.open) && wide()) drawSplit(byId(S.open)); else drawList(); }
 
     // ---------- list ----------
     function drawList() {
       var open = S.fines.filter(isOpen);
       var week = open.filter(function (f) { var d = f.next_deadline && days(f.next_deadline, S.today); return d !== null && d !== undefined && d >= 0 && d <= 7; });
       var over = open.filter(function (f) { return f.next_deadline && days(f.next_deadline, S.today) < 0; });
+      var court = open.filter(function (f) { return /order|warrant|enforce/.test(f.stage || ""); });
       var owed = open.reduce(function (s, f) { return s + (Number(f.amount_due) || 0); }, 0);
       var q = S.search.trim().toLowerCase();
       var list = S.fines.filter(function (f) {
         if (S.stat === "week" && week.indexOf(f) < 0) return false;
         if (S.stat === "over" && over.indexOf(f) < 0) return false;
         if (S.stat === "owed" && !isOpen(f)) return false;
+        if (S.stat === "court" && court.indexOf(f) < 0) return false;
         if (!S.stat) {
           if (S.filter === "open" && !isOpen(f)) return false;
           if (S.filter === "done" && isOpen(f)) return false;
@@ -295,21 +350,22 @@
       var shown = S.showAll ? list : list.slice(0, KEEP);
       el.innerHTML =
         '<button class="back f-back">← Manage</button>' +
-        '<div class="f-top"><h2>Fines</h2><button class="f-gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>' +
+        '<div class="f-top"><div class="f-tt"><h2>Fines</h2><p class="f-sub">Parking, tunnel &amp; traffic — deadlines, reminders, court forms</p></div><div class="f-acts"><button class="btn ghost f-bulk">Bulk import</button><button class="btn primary f-add">+ Add a fine</button><button class="f-gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>' +
         '<div class="f-stats">' +
-        '<button class="f-stat amber' + (S.stat === "week" ? " on" : "") + '" data-stat="week"><b>' + week.length + '</b><span>Due this week</span></button>' +
-        '<button class="f-stat red' + (S.stat === "over" ? " on" : "") + '" data-stat="over"><b>' + over.length + '</b><span>Overdue</span></button>' +
-        '<button class="f-stat' + (S.stat === "owed" ? " on" : "") + '" data-stat="owed"><b>' + (owed >= 1000 ? "£" + (owed / 1000).toFixed(1) + "k" : "£" + Math.round(owed)) + '</b><span>Outstanding</span></button></div>' +
-        '<div class="f-imp"><button class="btn primary f-add">+ Add a fine</button><button class="btn ghost f-bulk">Bulk import</button></div>' + importStrip() +
-        (S.stat ? '<p class="hint" style="margin:10px 0 0">Showing: ' + { week: "due this week", over: "overdue", owed: "all outstanding" }[S.stat] + ' · <a href="#" class="f-clear">show all</a></p>' :
+        '<button class="f-stat hero' + (S.stat === "owed" ? " on" : "") + '" data-stat="owed"><span>Outstanding</span><b>' + gbp(owed) + '</b><span>' + open.length + ' open fine' + (open.length === 1 ? "" : "s") + '</span></button>' +
+        '<button class="f-stat red' + (S.stat === "court" ? " on" : "") + '" data-stat="court"><span>At court / bailiff</span><b>' + court.length + '</b><span>TE13 / PE3 forms</span></button>' +
+        '<button class="f-stat amber' + (S.stat === "week" ? " on" : "") + '" data-stat="week"><span>Due this week</span><b>' + week.length + '</b><span>next 7 days</span></button>' +
+        '<button class="f-stat red' + (S.stat === "over" ? " on" : "") + '" data-stat="over"><span>Overdue</span><b>' + over.length + '</b><span>past a deadline</span></button></div>' + importStrip() +
+        (S.stat ? '<p class="hint" style="margin:10px 0 0">Showing: ' + { week: "due this week", over: "overdue", owed: "all outstanding", court: "at court or with bailiffs" }[S.stat] + ' · <a href="#" class="f-clear">show all</a></p>' :
           '<div class="f-chips">' + [["open", "Open"], ["done", "Paid & closed"], ["driver", "Recharge to driver"], ["all", "All"]].map(function (c) {
             return '<button class="chip' + (S.filter === c[0] ? " on" : "") + '" data-f="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>") +
         (S.fines.length > 4 ? '<input class="search f-search" placeholder="Search PCN, reg, issuer, driver" value="' + esc(S.search) + '" style="margin-top:10px">' : "") +
-        '<div class="card" style="margin-top:12px">' + (shown.length ? shown.map(function (f) {
+        '<div class="card f-table" style="margin-top:12px">' + (shown.length ? '<div class="f-th"><span>Fine</span><span>Reg</span><span>Stage</span><span>Next</span><span>Amount</span></div>' : "") + (shown.length ? shown.map(function (f) {
           var d = dueInfo(f, S.today);
-          return '<div class="f-row" data-id="' + f.id + '"><div class="main"><div class="t">' + (f.pcn_missing ? "Ref " + esc(f.agent_ref || f.pcn) : esc(f.pcn)) + (f.issuer ? " · " + esc(f.issuer) : f.agent ? " · " + esc(f.agent) : "") + '</div>' +
-            '<div class="m">' + esc([f.vrm, stageName(f.stage), isOpen(f) ? f.next_action : ""].filter(Boolean).join(" · ")) + '</div>' +
-            '<span class="pill f-due ' + d.cls + '">' + esc(d.text) + '</span></div><div class="r">' + gbp(isOpen(f) ? f.amount_due : (f.paid_amount || f.amount_due)) + "</div></div>";
+          return '<div class="f-row' + (S.open === f.id ? " on" : "") + '" data-id="' + f.id + '"><div class="main"><div class="t">' + (f.pcn_missing ? "Ref " + esc(f.agent_ref || f.pcn) : esc(f.pcn)) + (f.issuer ? " · " + esc(f.issuer) : f.agent ? " · " + esc(f.agent) : "") + '</div>' +
+            '<div class="m">' + esc([S.kinds[f.kind] || "", isOpen(f) ? f.next_action : ""].filter(Boolean).join(" · ")) + '</div></div>' +
+            '<div class="tags">' + plate(f.vrm) + '<span class="pill f-stage ' + stageCls(f) + '">' + esc(isOpen(f) ? stageName(f.stage) : STATUS[f.status] || "Closed") + '</span><span class="pill f-due ' + d.cls + '">' + esc(d.text) + '</span></div>' +
+            '<div class="r">' + gbp(isOpen(f) ? f.amount_due : (f.paid_amount || f.amount_due)) + "</div></div>";
         }).join("") : '<p class="hint" style="margin:4px 0">' + (S.fines.length ? "Nothing here." : "No fines yet. Tap <b>+ Add a fine</b> and take a photo of the letter.") + "</p>") +
         (list.length > KEEP ? '<button class="f-more">' + (S.showAll ? "Show fewer" : "See all " + list.length + " fines") + "</button>" : "") + "</div>";
       el.querySelector(".f-back").onclick = function () { if (window.__rzGo) window.__rzGo("manage"); };
@@ -317,11 +373,11 @@
       el.querySelector(".f-add").onclick = function () { addFlow(null); };
       el.querySelector(".f-bulk").onclick = function () { S.view = "import"; draw(); };
       var strip = el.querySelector(".f-strip"); if (strip) strip.onclick = function () { S.view = "import"; draw(); };
-      Array.prototype.forEach.call(el.querySelectorAll("[data-stat]"), function (b) { b.onclick = function () { var k = b.getAttribute("data-stat"); S.stat = S.stat === k ? "" : k; S.showAll = false; drawList(); }; });
-      Array.prototype.forEach.call(el.querySelectorAll("[data-f]"), function (b) { b.onclick = function () { S.filter = b.getAttribute("data-f"); S.showAll = false; drawList(); }; });
-      var cl = el.querySelector(".f-clear"); if (cl) cl.onclick = function (e) { e.preventDefault(); S.stat = ""; S.filter = "all"; drawList(); };
-      var mo = el.querySelector(".f-more"); if (mo) mo.onclick = function () { S.showAll = !S.showAll; drawList(); };
-      var se = el.querySelector(".f-search"); if (se) se.oninput = function () { S.search = se.value; var p = se.selectionStart; drawList(); var n = el.querySelector(".f-search"); n.focus(); n.setSelectionRange(p, p); };
+      Array.prototype.forEach.call(el.querySelectorAll("[data-stat]"), function (b) { b.onclick = function () { var k = b.getAttribute("data-stat"); S.stat = S.stat === k ? "" : k; S.showAll = false; relist(); }; });
+      Array.prototype.forEach.call(el.querySelectorAll("[data-f]"), function (b) { b.onclick = function () { S.filter = b.getAttribute("data-f"); S.showAll = false; relist(); }; });
+      var cl = el.querySelector(".f-clear"); if (cl) cl.onclick = function (e) { e.preventDefault(); S.stat = ""; S.filter = "all"; relist(); };
+      var mo = el.querySelector(".f-more"); if (mo) mo.onclick = function () { S.showAll = !S.showAll; relist(); };
+      var se = el.querySelector(".f-search"); if (se) se.oninput = function () { S.search = se.value; var p = se.selectionStart; relist(); var n = el.querySelector(".f-search"); n.focus(); n.setSelectionRange(p, p); };
       Array.prototype.forEach.call(el.querySelectorAll(".f-row"), function (r) { r.onclick = function () { S.open = r.getAttribute("data-id"); draw(); }; });
     }
 
@@ -381,7 +437,7 @@
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:#5A6573") + '">' + (i.pdf ? "PDF" : "") + "</span>"; }).join("") + "</div>" : "") +
-        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 41</p>' +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 45</p>' +
         (up.sortAt && !up.busy && !mine.some(function (i) { return i.state !== "ok"; }) ? '<p class="hint" style="margin:10px 0 0">All uploaded ✓ Sorting starts by itself in a few seconds — or tap below.</p>' : "") +
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort " + (up.sortAt ? "now" : "these " + inBatch + " pages") + "</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
@@ -528,7 +584,7 @@
         '<div class="steps">' + STAGES.map(function (s, i) { return '<div class="step' + (i <= idx ? " done" : "") + '"' + (i === idx ? ' style="font-weight:800"' : "") + ">" + s[2] + "</div>"; }).join("") + "</div>" +
         (f.status === "challenging" ? '<p class="hint" style="margin:10px 0 0">You\'re challenging this fine.</p>' : "") + "</div>" +
         '<div class="card"><h3>Details</h3>' +
-        kv("Vehicle", f.vrm) + kv("Type", S.kinds[f.kind] || f.kind) + kv("Enforcement agent", f.agent ? f.agent + (f.agent_ref ? " · " + f.agent_ref : "") : "") + kv("Contravention", f.contravention) + kv("Where", f.location) +
+        (f.vrm ? '<div class="f-kv"><span>Vehicle</span><span>' + plate(f.vrm) + "</span></div>" : "") + kv("Type", S.kinds[f.kind] || f.kind) + kv("Enforcement agent", f.agent ? f.agent + (f.agent_ref ? " · " + f.agent_ref : "") : "") + kv("Contravention", f.contravention) + kv("Where", f.location) +
         kv("When", [d8(f.offence_date), f.offence_time].filter(Boolean).join(" at ")) + kv("Stage", stageName(f.stage)) + kv("Status", STATUS[f.status]) +
         (f.discount_amount && f.stage === "pcn" ? kv("Discount", gbp(f.discount_amount) + (f.discount_until ? " until " + d8(f.discount_until) : "")) : "") +
         kv("Court form", form ? form + (f.stage === "order_recovery" || f.stage === "warrant" ? "" : " (only once there's a court order)") : "None — not a TEC fine") +

@@ -56,8 +56,62 @@ h3{line-height:1.25}
 @media (max-width:360px){.hdr-ai span{display:none}.hdr-ai{padding:0 10px}}
 </style>
 <link rel="stylesheet" href="desktop.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* start-up screen: navy, the Renowize mark, drifting brand shapes; fades out once the app is ready */
+#rz-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 40%,#24466F 0%,#1E3A5C 45%,#152B45 100%);transition:opacity .45s ease,visibility .45s}
+#rz-splash.out{opacity:0;visibility:hidden}
+#rz-splash .mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;animation:rzIn .7s cubic-bezier(.2,.8,.2,1) both}
+#rz-splash .mark{position:relative;width:92px;height:102px}
+#rz-splash .mark img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.25))}
+#rz-splash .mark::after{content:"";position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.14);animation:rzRing 2.4s ease-out infinite}
+#rz-splash .w{font:800 26px/1 'Archivo',system-ui,sans-serif;letter-spacing:.22em;color:#fff;padding-left:.22em}
+#rz-splash .s{font:500 11px/1 'Instrument Sans',system-ui,sans-serif;letter-spacing:.32em;color:#9FB0C6;margin-top:-12px;padding-left:.32em;text-transform:uppercase}
+#rz-splash .bar{width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
+#rz-splash .bar i{display:block;width:40%;height:100%;border-radius:3px;background:#C2693F;animation:rzBar 1.15s ease-in-out infinite}
+#rz-splash .sh{position:absolute;opacity:.85;animation:rzFloat 9s ease-in-out infinite}
+#rz-splash .sq{width:26px;height:26px;background:#C2693F;border-radius:4px;transform:rotate(-12deg)}
+#rz-splash .ring{width:30px;height:30px;border:7px solid #9FB0C6;border-radius:50%;opacity:.55}
+#rz-splash .tri{width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:30px solid #F2B48F}
+#rz-splash .pie{width:44px;height:44px;border-radius:44px 0 0 0;background:#3E6FA5}
+#rz-splash .bar2{width:20px;height:64px;border-radius:4px;background:rgba(255,255,255,.14);transform:rotate(28deg)}
+#rz-splash .arc{width:36px;height:36px;border:7px solid #8FC7A3;border-radius:50%;border-top-color:transparent;border-right-color:transparent}
+#rz-splash .dot{width:16px;height:16px;border-radius:50%;background:#FCE9A6}
+@keyframes rzIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes rzRing{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+@keyframes rzBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@keyframes rzFloat{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -14px;rotate:14deg}}
+@media (prefers-reduced-motion:reduce){#rz-splash *,#rz-splash .mark::after{animation:none!important}#rz-splash .bar i{width:100%;opacity:.6}}
+</style>
 </head>
 <body>
+<div id="rz-splash" role="status" aria-label="Renowize is loading">
+  <span class="sh sq" style="left:12%;top:22%;animation-delay:-1s" aria-hidden="true"></span>
+  <span class="sh tri" style="left:22%;top:66%;animation-delay:-3s" aria-hidden="true"></span>
+  <span class="sh ring" style="right:14%;top:16%;animation-delay:-5s" aria-hidden="true"></span>
+  <span class="sh bar2" style="right:20%;top:34%;animation-delay:-2s" aria-hidden="true"></span>
+  <span class="sh pie" style="left:8%;top:44%;animation-delay:-6s" aria-hidden="true"></span>
+  <span class="sh arc" style="right:12%;top:70%;animation-delay:-4s" aria-hidden="true"></span>
+  <span class="sh dot" style="left:34%;top:14%;animation-delay:-7s" aria-hidden="true"></span>
+  <span class="sh sq" style="right:30%;bottom:12%;width:18px;height:18px;background:#3E6FA5;animation-delay:-2.5s" aria-hidden="true"></span>
+  <div class="mid">
+    <div class="mark"><img src="logo-white.png" alt=""></div>
+    <div class="w">RENOWIZE</div>
+    <div class="s">Property services</div>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
+<script>
+(function(){
+  var t0=Date.now(),sp=document.getElementById("rz-splash");
+  function ready(){return document.querySelector("#root .app .body > *, #root .authwrap, #root .authcard");}
+  function done(){ if(!sp) return; sp.classList.add("out"); var s=sp; sp=null; setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); },600); }
+  (function wait(){ if(!sp) return; if((ready() && Date.now()-t0>900) || Date.now()-t0>15000) return done(); setTimeout(wait,120); })();
+})();
+</script>
 <div id="root"></div>
 <script src="filenames.js"></script>
 <script src="auth.js"></script>
@@ -78,6 +132,7 @@ h3{line-height:1.25}
 <script src="markup.js"></script>
 <script src="matbill.js"></script>
 <script src="fines.js"></script>
+<script src="navy.js"></script>
 <script src="look.js"></script>
 <script src="reportpdf.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
