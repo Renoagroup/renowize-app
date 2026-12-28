@@ -33,62 +33,56 @@
 
   var css =
     ".rz-fines .f-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.rz-fines .f-top h2{margin:0}" +
-    ".rz-fines .f-gear{width:42px;height:42px;border-radius:12px;border:1.5px solid #C9D3DE;background:#fff;color:#1E3A5C;display:flex;align-items:center;justify-content:center;cursor:pointer}" +
+    ".rz-fines .f-gear{width:46px;height:46px;border-radius:12px;border:1.5px solid #C9D3DE;background:#fff;color:var(--rz-navy,#1E3A5C);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}" +
     ".rz-fines .f-gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}" +
     ".rz-fines .f-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}" +
-    ".rz-fines .f-stat{background:#fff;border:1px solid var(--rz-line2,#E8E3D9);border-radius:14px;padding:12px 10px;text-align:left;cursor:pointer;font:inherit;color:inherit}" +
-    ".rz-fines .f-stat b{display:block;font:700 1.45rem 'Archivo',sans-serif;color:#1E3A5C;line-height:1.1}.rz-fines .f-stat span{font-size:.74rem;color:#5A6573}" +
-    ".rz-fines .f-stat.red b{color:#B3261E}.rz-fines .f-stat.amber b{color:#8A5A00}.rz-fines .f-stat.on{border-color:#1E3A5C;box-shadow:0 0 0 1.5px #1E3A5C inset}" +
+    ".rz-fines .f-stat{background:#fff;border:1px solid var(--rz-line2,#E8E3D9);border-radius:18px;padding:12px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit}" +
+    ".rz-fines .f-stat b{display:block;font:700 1.45rem 'Archivo',sans-serif;color:var(--rz-navy,#1E3A5C);line-height:1.1}.rz-fines .f-stat span{font-size:.74rem;color:var(--rz-muted,#5A6573)}" +
+    ".rz-fines .f-stat.red b{color:#C0392B}.rz-fines .f-stat.amber b{color:#96700F}.rz-fines .f-stat.on{border-color:var(--rz-ink,#1F2A36);box-shadow:0 0 0 1px var(--rz-ink,#1F2A36) inset}" +
     ".rz-fines .f-add{width:100%;margin:12px 0 4px}" +
-    ".rz-fines .f-chips{display:flex;gap:8px;margin:12px 0 2px;overflow-x:auto;padding-bottom:2px}.rz-fines .f-chips .chip{white-space:nowrap;flex:0 0 auto}.rz-fines .chip.on{background:#1E3A5C;color:#fff;border-color:#1E3A5C}" +
-    ".rz-fines .f-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #E7E1D5;cursor:pointer}.rz-fines .f-row:first-child{border-top:0}" +
-    ".rz-fines .f-row .main{flex:1;min-width:0}.rz-fines .f-row .t{font-weight:600;color:#1E3A5C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-    ".rz-fines .f-row .m{font-size:.78rem;color:#5C6E81;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
-    ".rz-fines .f-row .r{text-align:right;white-space:nowrap;font-weight:700;color:#1E3A5C;font-size:.9rem}" +
-    ".f-due{display:inline-block;font-size:.68rem;font-weight:700;border-radius:999px;padding:3px 9px;margin-top:4px;background:#DCE6F1;color:#1E3A5C}" +
-    ".f-due.amber{background:#F6EDD9;color:#8A5A00}.f-due.red{background:#FBE3E0;color:#B3261E}.f-due.green{background:#DDF0E3;color:#1F6B3A}.f-due.grey{background:#EEF0F2;color:#5A6573}" +
-    ".rz-fines .f-more{border:0;background:none;color:#1E3A5C;font-weight:600;font-size:.85rem;padding:10px 0 2px;cursor:pointer}" +
-    ".rz-fines .f-hero{text-align:left}.rz-fines .f-hero .k{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5A6573}" +
-    ".rz-fines .f-hero .big{font:700 1.7rem 'Archivo',sans-serif;color:#1E3A5C;margin:4px 0 2px;line-height:1.15}.rz-fines .f-hero .big.red{color:#B3261E}.rz-fines .f-hero .big.amber{color:#8A5A00}" +
-    ".rz-fines .f-hero .act{font-size:.95rem;color:#1F2A36;margin-top:4px}.rz-fines .f-hero .amt{font:700 1.1rem 'Archivo',sans-serif;color:#1E3A5C;margin-top:8px}" +
-    ".rz-fines .f-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.rz-fines .f-btns .btn{width:100%}" +
-    ".rz-fines .f-tl{display:flex;gap:0;margin:6px 0 2px;overflow-x:auto}" +
-    ".rz-fines .f-tl .s{flex:1 1 0;min-width:0;text-align:center;font-size:.62rem;line-height:1.2;color:#8A96A3;position:relative;padding-top:20px}" +
-    ".rz-fines .f-tl .s:before{content:'';position:absolute;top:5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#E3DED3;z-index:1}" +
-    ".rz-fines .f-tl .s:after{content:'';position:absolute;top:10px;left:-50%;width:100%;height:2px;background:#E3DED3}.rz-fines .f-tl .s:first-child:after{display:none}" +
-    ".rz-fines .f-tl .s.done{color:#1E3A5C}.rz-fines .f-tl .s.done:before,.rz-fines .f-tl .s.done:after{background:#1E3A5C}" +
-    ".rz-fines .f-tl .s.now{color:#1E3A5C;font-weight:700}.rz-fines .f-tl .s.now:before{background:#C2693F;box-shadow:0 0 0 4px #F3DFD3}" +
-    ".rz-fines .f-kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #E7E1D5;font-size:.9rem}.rz-fines .f-kv:first-of-type{border-top:0}" +
-    ".rz-fines .f-kv span:first-child{color:#5A6573}.rz-fines .f-kv span:last-child{text-align:right;color:#1F2A36;font-weight:500}" +
+    ".rz-fines .f-chips{display:flex;gap:8px;margin:12px 0 2px;overflow-x:auto;padding-bottom:2px}.rz-fines .f-chips .chip{white-space:nowrap;flex:0 0 auto}" +
+    ".rz-fines .f-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--rz-line2,#E8E3D9);cursor:pointer}.rz-fines .f-row:first-child{border-top:0}" +
+    ".rz-fines .f-row .main{flex:1;min-width:0}.rz-fines .f-row .t{font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:1rem;color:var(--rz-ink,#1F2A36);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".rz-fines .f-row .m{font-size:.82rem;color:var(--rz-muted,#5A6573);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
+    ".rz-fines .f-row .r{text-align:right;white-space:nowrap;font:700 .95rem 'Archivo',sans-serif;color:var(--rz-ink,#1F2A36)}" +
+    ".f-due.pill{margin-top:6px;background:#E7EDF4;color:#3E6FA5}" +
+    ".f-due.amber{background:#F6EDD9;color:#96700F}.f-due.red{background:#FDF3F1;color:#C0392B}.f-due.green{background:#E3EFE7;color:#2E7D4F}.f-due.grey{background:#E5E9EE;color:#1E3A5C}" +
+    ".rz-fines .f-more{border:0;background:none;color:var(--rz-navy,#1E3A5C);font-weight:600;font-size:.85rem;padding:10px 0 2px;cursor:pointer;font-family:'Instrument Sans',sans-serif}" +
+    ".rz-fines .card.jobhero .k{font-size:.74rem;font-weight:600;letter-spacing:.02em;color:#B7C8DA}" +
+    ".rz-fines .card.jobhero .big{font:600 1.55rem 'Archivo',sans-serif;color:#fff;margin:6px 0 2px;line-height:1.2}.rz-fines .card.jobhero .big.red{color:#FFB4A9}.rz-fines .card.jobhero .big.amber{color:#F6D58E}.rz-fines .card.jobhero .big.green{color:#A8E0BC}" +
+    ".rz-fines .card.jobhero .act{font-size:.92rem;color:#DCE6F0;margin-top:4px;line-height:1.4}.rz-fines .card.jobhero .amt{font:700 1.15rem 'Archivo',sans-serif;color:#fff;margin-top:8px}.rz-fines .card.jobhero .hint{color:#B7C8DA}" +
+    ".rz-fines .f-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.rz-fines .f-btns .btn{width:100%}.rz-fines .card.jobhero .steps{margin-top:14px}.rz-fines .steps{gap:6px}.rz-fines .steps .step{cursor:default;min-width:0;flex:1 1 calc(33.3% - 6px);padding:6px 4px;font-size:.7rem;white-space:nowrap}" +
+    ".rz-fines .f-kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rz-line2,#E8E3D9);font-size:.9rem}.rz-fines .f-kv:first-of-type{border-top:0}" +
+    ".rz-fines .f-kv span:first-child{color:var(--rz-muted,#5A6573)}.rz-fines .f-kv span:last-child{text-align:right;color:var(--rz-ink,#1F2A36);font-weight:500}" +
     ".rz-fines .f-lets{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.rz-fines .f-lets a{flex:0 0 auto;width:74px;height:96px;border-radius:10px;border:1px solid #E3DED3;background:#F7F5F0 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;font-size:.62rem;color:#5A6573;text-decoration:none;padding-bottom:4px}" +
-    ".rz-fines .f-hist{font-size:.84rem;padding:8px 0;border-top:1px solid #E7E1D5}.rz-fines .f-hist:first-child{border-top:0}.rz-fines .f-hist small{display:block;color:#8A96A3;font-size:.72rem;margin-top:2px}" +
-    ".rz-fines .f-seg,.f-ov .f-seg{display:flex;background:#EEF0F2;border-radius:12px;padding:3px;gap:3px}" +
-    ".f-seg button{flex:1;border:0;background:none;border-radius:9px;min-height:38px;font:600 .82rem 'Instrument Sans',system-ui,sans-serif;color:#5A6573;cursor:pointer}.f-seg button.on{background:#fff;color:#1E3A5C;box-shadow:0 1px 3px rgba(0,0,0,.12)}" +
-    ".rz-fines .f-del{border:0;background:none;color:#B3261E;font-weight:600;font-size:.85rem;padding:14px 0 4px;cursor:pointer}" +
-    ".f-ov .overlaycard{color:#1E3A5C}.f-ov .f-two{display:flex;gap:10px}.f-ov .f-two>div{flex:1;min-width:0}.f-ov input,.f-ov select,.f-ov textarea{width:100%;box-sizing:border-box}" +
-    ".f-ov .f-err{color:#C0392B;font-size:.85rem;margin-top:10px}.f-ov .f-actions{display:flex;gap:10px;margin-top:16px}.f-ov .f-actions .btn{flex:1}" +
-    ".f-ov .f-note{background:#F7F5F0;border-radius:12px;padding:10px 12px;font-size:.84rem;color:#1F2A36;margin-top:10px;line-height:1.45}" +
-    ".f-ov .f-note.warn{background:#FFF6E5;color:#6B4A00}.f-ov .f-note.ok{background:#DDF0E3;color:#1F6B3A}" +
-    ".f-ov .f-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid #E3DED3;border-radius:12px;margin-top:8px;cursor:pointer;font-size:.88rem;line-height:1.35}" +
-    ".f-ov .f-opt.on{border-color:#1E3A5C;background:#F3F6FA}.f-ov .f-opt input{width:auto;margin-top:2px;flex:0 0 auto}.f-ov .f-opt b{display:block}" +
-    ".f-ov .f-drop{border:2px dashed #C9D3DE;border-radius:16px;padding:22px 14px;text-align:center;color:#5A6573;font-size:.88rem;margin-top:6px}" +
+    ".rz-fines .f-hist{font-size:.86rem;color:var(--rz-ink,#1F2A36);padding:9px 0;border-top:1px solid var(--rz-line2,#E8E3D9)}.rz-fines .f-hist:first-child{border-top:0}.rz-fines .f-hist small{display:block;color:var(--rz-muted,#5A6573);font-size:.74rem;margin-top:2px}" +
+    ".f-seg{display:flex;gap:8px;flex-wrap:wrap}" +
+    ".f-seg .chip{flex:1 1 0;min-width:0;cursor:pointer;font-family:'Instrument Sans',sans-serif}" +
+    ".rz-fines .f-del{border:0;background:none;color:#C0392B;font-weight:600;font-size:.85rem;padding:14px 0 4px;cursor:pointer;font-family:'Instrument Sans',sans-serif}" +
+    ".f-ov{font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}.f-ov input,.f-ov select,.f-ov textarea,.f-ov button{font-family:inherit}.f-ov .overlaycard{color:var(--rz-ink,#1F2A36)}.f-ov .overlaycard .row-top{margin-bottom:12px}.f-ov .f-two{display:flex;gap:10px}.f-ov .f-two>div{flex:1;min-width:0}.f-ov input,.f-ov select,.f-ov textarea{width:100%;box-sizing:border-box}.f-ov label{margin-top:10px}" +
+    ".f-ov .f-err{color:#8A2F2F;font-size:.85rem;margin-top:10px}.f-ov .f-actions{display:flex;gap:8px;margin-top:16px}.f-ov .f-actions .btn{flex:1}" +
+    ".f-ov .f-note{background:var(--rz-ground,#F7F5F0);border:1px solid var(--rz-line2,#E8E3D9);border-radius:14px;padding:10px 12px;font-size:.84rem;color:var(--rz-ink,#1F2A36);margin-top:10px;line-height:1.45}" +
+    ".f-ov .f-note.warn{background:#FFF6E5;border-color:#F1D9A6;color:#6B4A00}.f-ov .f-note.ok{background:#E3EFE7;border-color:#C9E2D2;color:#2E7D4F}" +
+    ".f-ov .f-opt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--rz-line,#E3DED3);border-radius:14px;background:#fff;margin-top:8px;cursor:pointer;font-size:.9rem;line-height:1.35;color:var(--rz-ink,#1F2A36)}" +
+    ".f-ov .f-opt.on{border-color:var(--rz-ink,#1F2A36);box-shadow:0 0 0 1px var(--rz-ink,#1F2A36) inset}.f-ov .f-opt input{width:18px;height:18px;min-height:0;padding:0;border:0;border-radius:0;margin:2px 0 0;flex:0 0 18px;accent-color:var(--rz-navy,#1E3A5C)}.f-ov .f-opt b{display:block;font-weight:600}" +
+    ".f-ov .f-drop{border:1px dashed var(--rz-line,#E3DED3);background:var(--rz-ground,#F7F5F0);border-radius:18px;padding:20px 14px;text-align:center;color:var(--rz-muted,#5A6573);font-size:.88rem;margin-top:6px}" +
     ".f-ov .f-drop .btn{margin-top:10px;width:100%}.f-ov .f-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}" +
     ".f-ov .f-thumbs span{width:56px;height:72px;border-radius:8px;background:#EEF0F2 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#5A6573}" +
-    ".f-ov .f-spin{width:34px;height:34px;border-radius:50%;border:3px solid #DCE6F1;border-top-color:#1E3A5C;animation:fSpin 1s linear infinite;margin:18px auto 10px}" +
-    ".f-ov details summary{cursor:pointer;font-weight:600;font-size:.88rem;margin-top:14px;color:#1E3A5C}" +
+    ".f-ov .f-spin{width:34px;height:34px;border-radius:50%;border:3px solid #E7EDF4;border-top-color:var(--rz-navy,#1E3A5C);animation:fSpin 1s linear infinite;margin:18px auto 10px}" +
+    ".f-ov details summary{cursor:pointer;font-weight:600;font-size:.88rem;margin-top:14px;color:var(--rz-navy,#1E3A5C)}" +
     ".f-ov .f-vrow{display:flex;gap:8px;align-items:center;margin-top:8px}.f-ov .f-vrow input{flex:1}.f-ov .f-vrow select{flex:1}.f-ov .f-vrow button{flex:0 0 auto;border:0;background:none;color:#B3261E;font-size:1.3rem;cursor:pointer;padding:0 4px}" +
-    ".rz-fines .f-imp{display:flex;gap:8px;margin-top:8px}.rz-fines .f-imp .btn{flex:1}" +
-    ".rz-fines .f-strip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--rz-line2,#E8E3D9);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:.85rem;cursor:pointer}" +
-    ".rz-fines .f-strip b{color:#1E3A5C}.rz-fines .f-strip .go{margin-left:auto;color:#1E3A5C;font-weight:700}" +
-    ".rz-fines .f-bar{height:8px;border-radius:99px;background:#EEF0F2;overflow:hidden;margin:8px 0 4px}.rz-fines .f-bar i{display:block;height:100%;background:#1E3A5C;border-radius:99px;transition:width .4s}" +
+    ".rz-fines .f-imp{display:flex;gap:8px;margin-top:12px;align-items:stretch}.rz-fines .f-imp .btn{flex:1;margin:0}" +
+    ".rz-fines .f-strip{display:flex;align-items:center;gap:10px;background:#FFF6E5;border:1px solid #F1D9A6;border-radius:18px;padding:12px 14px;margin-top:10px;font-size:.86rem;color:var(--rz-ink,#1F2A36);cursor:pointer}" +
+    ".rz-fines .f-strip b{color:var(--rz-ink,#1F2A36)}.rz-fines .f-strip .go{margin-left:auto;color:var(--rz-navy,#1E3A5C);font-weight:700}" +
+    ".rz-fines .f-bar{height:8px;border-radius:99px;background:#E7EDF4;overflow:hidden;margin:10px 0 4px}.rz-fines .f-bar i{display:block;height:100%;background:var(--rz-navy,#1E3A5C);border-radius:99px;transition:width .4s}" +
     ".rz-fines .f-up{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:10px}" +
     ".rz-fines .f-up span{aspect-ratio:3/4;border-radius:6px;background:#EEF0F2 center/cover no-repeat;position:relative}" +
     ".rz-fines .f-up span.wait,.rz-fines .f-up span.go{opacity:.45}.rz-fines .f-up span.bad{outline:2px solid #B3261E}.rz-fines .f-up span.ok:after{content:'\\2713';position:absolute;right:2px;bottom:1px;font-size:.6rem;color:#fff;background:#1F6B3A;border-radius:50%;width:13px;height:13px;text-align:center;line-height:13px}" +
-    ".rz-fines .f-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.rz-fines .f-sum div{background:#F7F5F0;border-radius:10px;padding:8px;text-align:center;font-size:.72rem;color:#5A6573}.rz-fines .f-sum b{display:block;font-size:1.1rem;color:#1E3A5C}" +
-    ".rz-fines .f-rev{padding:12px 0;border-top:1px solid #E7E1D5}.rz-fines .f-rev:first-of-type{border-top:0}.rz-fines .f-rev .why{font-size:.8rem;color:#8A5A00;margin-top:4px}" +
+    ".rz-fines .f-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rz-fines .f-sum div{background:var(--rz-ground,#F7F5F0);border:1px solid var(--rz-line2,#E8E3D9);border-radius:14px;padding:10px 6px;text-align:center;font-size:.74rem;color:var(--rz-muted,#5A6573)}.rz-fines .f-sum b{display:block;font:700 1.2rem 'Archivo',sans-serif;color:var(--rz-navy,#1E3A5C)}" +
+    ".rz-fines .f-rev{padding:12px 0;border-top:1px solid var(--rz-line2,#E8E3D9)}.rz-fines .f-rev:first-of-type{border-top:0}.rz-fines .f-rev .why{font-size:.8rem;color:#96700F;margin-top:4px}" +
     ".rz-fines .f-rev .pics{display:flex;gap:6px;margin-top:8px}.rz-fines .f-rev .pics a{width:54px;height:70px;border-radius:8px;background:#EEF0F2 center/cover no-repeat;display:block}" +
-    ".rz-fines .f-rev .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rz-fines .f-rev .btns .btn{min-height:36px;font-size:.8rem;padding:0 10px}" +
-    ".rz-fines .f-refs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rz-fines .f-refs span{background:#EEF0F2;border-radius:8px;padding:3px 8px;font-size:.74rem;color:#1E3A5C}" +
+    ".rz-fines .f-rev .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}" +
+    ".rz-fines .f-refs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rz-fines .f-refs span{background:#E7EDF4;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600;color:#3E6FA5}" +
     ".rz-fines .f-lgrp{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}.rz-fines .f-lgrp small{font-size:.62rem;color:#5A6573;max-width:150px}" +
     ".rz-fines .f-lgrp .pp{display:flex;gap:4px}.rz-fines .f-lets .pp a{width:56px;height:74px}" +
     ".f-ov .f-pick{max-height:46vh;overflow:auto;margin-top:8px}.f-ov .f-pick .f-opt{margin-top:6px}" +
@@ -107,7 +101,7 @@
     ov.err = function (m) { var g = ov.q(".f-err"); if (g) { g.textContent = m || ""; g.hidden = !m; } };
     return ov;
   }
-  function head(title) { return '<div class="row-top"><h3>' + esc(title) + '</h3><button class="ph-x inline f-x" aria-label="Close">×</button></div>'; }
+  function head(title) { return '<div class="row-top"><h3 style="margin:0">' + esc(title) + '</h3><button class="ph-x inline f-x" aria-label="Close">×</button></div>'; }
   function dueInfo(f, today) {
     if (f.status === "paid") return { cls: "green", text: "Paid" + (f.paid_on ? " " + d8(f.paid_on) : "") };
     if (f.status === "cancelled") return { cls: "green", text: "Cancelled" };
@@ -224,7 +218,7 @@
         '<button class="f-stat amber' + (S.stat === "week" ? " on" : "") + '" data-stat="week"><b>' + week.length + '</b><span>Due this week</span></button>' +
         '<button class="f-stat red' + (S.stat === "over" ? " on" : "") + '" data-stat="over"><b>' + over.length + '</b><span>Overdue</span></button>' +
         '<button class="f-stat' + (S.stat === "owed" ? " on" : "") + '" data-stat="owed"><b>' + (owed >= 1000 ? "£" + (owed / 1000).toFixed(1) + "k" : "£" + Math.round(owed)) + '</b><span>Outstanding</span></button></div>' +
-        '<div class="f-imp"><button class="btn primary f-add">+ Add a fine</button><button class="btn f-bulk">Bulk import</button></div>' + importStrip() +
+        '<div class="f-imp"><button class="btn primary f-add">+ Add a fine</button><button class="btn ghost f-bulk">Bulk import</button></div>' + importStrip() +
         (S.stat ? '<p class="hint" style="margin:10px 0 0">Showing: ' + { week: "due this week", over: "overdue", owed: "all outstanding" }[S.stat] + ' · <a href="#" class="f-clear">show all</a></p>' :
           '<div class="f-chips">' + [["open", "Open"], ["done", "Paid & closed"], ["driver", "Recharge to driver"], ["all", "All"]].map(function (c) {
             return '<button class="chip' + (S.filter === c[0] ? " on" : "") + '" data-f="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>") +
@@ -233,7 +227,7 @@
           var d = dueInfo(f, S.today);
           return '<div class="f-row" data-id="' + f.id + '"><div class="main"><div class="t">' + (f.pcn_missing ? "Ref " + esc(f.agent_ref || f.pcn) : esc(f.pcn)) + (f.issuer ? " · " + esc(f.issuer) : f.agent ? " · " + esc(f.agent) : "") + '</div>' +
             '<div class="m">' + esc([f.vrm, stageName(f.stage), isOpen(f) ? f.next_action : ""].filter(Boolean).join(" · ")) + '</div>' +
-            '<span class="f-due ' + d.cls + '">' + esc(d.text) + '</span></div><div class="r">' + gbp(isOpen(f) ? f.amount_due : (f.paid_amount || f.amount_due)) + "</div></div>";
+            '<span class="pill f-due ' + d.cls + '">' + esc(d.text) + '</span></div><div class="r">' + gbp(isOpen(f) ? f.amount_due : (f.paid_amount || f.amount_due)) + "</div></div>";
         }).join("") : '<p class="hint" style="margin:4px 0">' + (S.fines.length ? "Nothing here." : "No fines yet. Tap <b>+ Add a fine</b> and take a photo of the letter.") + "</p>") +
         (list.length > KEEP ? '<button class="f-more">' + (S.showAll ? "Show fewer" : "See all " + list.length + " fines") + "</button>" : "") + "</div>";
       el.querySelector(".f-back").onclick = function () { if (window.__rzGo) window.__rzGo("manage"); };
@@ -286,9 +280,9 @@
       var openB = (r.batches || []).filter(function (b) { return b.id === up.batchId; })[0];
       var inBatch = Math.max(openB ? (openB.counts.total || 0) : 0, okN);
       el.innerHTML = '<button class="back f-back">← Fines</button><h2>Bulk import</h2>' +
-        '<div class="card"><h3 style="margin-top:0">' + (inBatch ? "This batch: " + inBatch + " page" + (inBatch === 1 ? "" : "s") : "Add pages") + '</h3>' +
+        '<div class="card"><h3>' + (inBatch ? "This batch: " + inBatch + " page" + (inBatch === 1 ? "" : "s") : "Add pages") + '</h3>' +
         '<p class="hint" style="margin:4px 0 0">Photograph the pages in <b>any order</b>, including the backs of pages that have writing on them. Wiz works out which pages belong to which letter and fine. About 100 pages per batch, then tap <b>Sort these</b>. It sorts in the background, so you can close the app.</p>' +
-        '<div class="f-imp" style="margin-top:12px"><button class="btn primary f-cam">Take photo</button><button class="btn f-pick">Choose photos</button></div>' +
+        '<div class="f-imp" style="margin-top:12px"><button class="btn primary f-cam">Take photo</button><button class="btn ghost f-pick">Choose photos</button></div>' +
         '<input type="file" accept="image/*" capture="environment" class="f-in-cam" hidden><input type="file" accept="image/*,application/pdf" multiple class="f-in-pick" hidden>' +
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
@@ -296,18 +290,18 @@
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort these " + inBatch + " pages</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
           var c = b.counts || {}, s = b.summary || {}, read = (c.done || 0) + (c.failed || 0);
-          if (b.status === "sorted") return '<div class="card"><h3 style="margin-top:0">Sorted · ' + esc(dt(b.sorted_at || b.created_at)) + '</h3><p class="hint" style="margin:2px 0 0">' + (s.pages || c.total || 0) + " pages → " + (s.letters || 0) + " letters" + (s.multi ? " (" + s.multi + " covering several fines)" : "") + "</p>" +
+          if (b.status === "sorted") return '<div class="card"><h3>Sorted · ' + esc(dt(b.sorted_at || b.created_at)) + '</h3><p class="hint" style="margin:2px 0 0">' + (s.pages || c.total || 0) + " pages → " + (s.letters || 0) + " letters" + (s.multi ? " (" + s.multi + " covering several fines)" : "") + "</p>" +
             '<div class="f-sum"><div><b>' + (s.created || 0) + "</b>new fines</div><div><b>" + ((s.updated || 0) + (s.filed || 0)) + "</b>updated</div><div><b>" + (s.review || 0) + "</b>to check</div></div></div>";
-          if (b.status === "error") return '<div class="card"><h3 style="margin-top:0">Import stopped</h3><p class="hint">' + esc((s && s.error) || "Something went wrong.") + "</p></div>";
-          return '<div class="card"><h3 style="margin-top:0">Reading ' + read + " of " + (c.total || 0) + " pages…</h3>" + '<div class="f-bar"><i style="width:' + (c.total ? Math.round(read / c.total * 100) : 0) + '%"></i></div><p class="hint" style="margin:0">Then the letters are grouped and filed. This updates by itself.</p></div>';
+          if (b.status === "error") return '<div class="card"><h3>Import stopped</h3><p class="hint">' + esc((s && s.error) || "Something went wrong.") + "</p></div>";
+          return '<div class="card"><h3>Reading ' + read + " of " + (c.total || 0) + " pages…</h3>" + '<div class="f-bar"><i style="width:' + (c.total ? Math.round(read / c.total * 100) : 0) + '%"></i></div><p class="hint" style="margin:0">Then the letters are grouped and filed. This updates by itself.</p></div>';
         }).join("") +
-        ((r.review || []).length ? '<div class="card"><h3 style="margin-top:0">To check (' + r.review.length + ")</h3>" + r.review.slice(0, S.revAll ? 999 : 8).map(function (d) {
+        ((r.review || []).length ? '<div class="card"><h3>To check (' + r.review.length + ")</h3>" + r.review.slice(0, S.revAll ? 999 : 8).map(function (d) {
           var fines = (d.fine_ids || []).map(byId).filter(Boolean);
           return '<div class="f-rev" data-doc="' + d.id + '"><div style="font-weight:600;color:#1E3A5C">' + esc(d.sender || "Unknown sender") + (d.letter_date ? " · " + d8(d.letter_date) : "") + "</div>" +
             (d.summary ? '<div class="hint" style="margin:2px 0 0">' + esc(d.summary) + "</div>" : "") + '<div class="why">' + esc(d.review_reason || "") + "</div>" +
             '<div class="pics">' + (d.urls || []).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="background-image:url(\'' + esc(u) + '\')"></a>'; }).join("") + "</div>" +
-            '<div class="btns">' + fines.map(function (f) { return '<button class="btn" data-openf="' + f.id + '">Open ' + esc(f.pcn_missing ? "ref " + (f.agent_ref || f.pcn) : f.pcn) + "</button>"; }).join("") +
-            '<button class="btn" data-assign="1">File under a fine…</button>' + (fines.length ? '<button class="btn primary" data-ok="1">Looks right</button>' : '<button class="btn" data-ign="1">Not a fine</button>') + "</div></div>";
+            '<div class="btns">' + fines.map(function (f) { return '<button class="btn ghost small" data-openf="' + f.id + '">Open ' + esc(f.pcn_missing ? "ref " + (f.agent_ref || f.pcn) : f.pcn) + "</button>"; }).join("") +
+            '<button class="btn ghost small" data-assign="1">File under a fine…</button>' + (fines.length ? '<button class="btn primary small" data-ok="1">Looks right</button>' : '<button class="btn ghost small" data-ign="1">Not a fine</button>') + "</div></div>";
         }).join("") + (r.review.length > 8 && !S.revAll ? '<button class="f-more f-revall">See all ' + r.review.length + "</button>" : "") + "</div>" : "");
       el.querySelector(".f-back").onclick = function () { S.view = "list"; draw(); };
       [".f-in-cam", ".f-in-pick"].forEach(function (sel) { var inp = el.querySelector(sel); inp.onchange = function () { if (inp.files.length) queueFiles(inp.files); inp.value = ""; }; });
@@ -387,39 +381,38 @@
       var hist = (f.history || []).slice().reverse();
       el.innerHTML =
         '<button class="back f-back">← Fines</button>' +
-        '<div class="card f-hero"><div class="k">' + (f.pcn_missing ? "PCN not known yet · " + esc(f.agent || "agent") + " ref " + esc(f.agent_ref || f.pcn) : esc(f.pcn) + (f.issuer ? " · " + esc(f.issuer) : "")) + '</div>' +
+        '<div class="card jobhero"><div class="k">' + (f.pcn_missing ? "PCN not known yet · " + esc(f.agent || "agent") + " ref " + esc(f.agent_ref || f.pcn) : esc(f.pcn) + (f.issuer ? " · " + esc(f.issuer) : "")) + '</div>' +
         (isOpen(f) ? '<div class="big ' + (d.cls === "red" ? "red" : d.cls === "amber" ? "amber" : "") + '">' + esc(d.text) + '</div>' +
           (f.next_deadline && d.text.indexOf(d8(f.next_deadline)) < 0 ? '<div class="hint" style="margin:0">' + d8(f.next_deadline) + "</div>" : "") +
           '<div class="act">' + esc(f.next_action || "") + '</div>' :
-          '<div class="big" style="color:#1F6B3A">' + esc(d.text) + "</div>") +
+          '<div class="big green">' + esc(d.text) + "</div>") +
         (f.amount_due && isOpen(f) ? '<div class="amt">' + gbp(f.amount_due) + ' due</div>' : f.paid_amount ? '<div class="amt">' + gbp(f.paid_amount) + " paid</div>" : "") +
         '<div class="f-btns">' +
-        (isOpen(f) ? '<button class="btn primary f-letter">New letter</button><button class="btn f-paid">Mark paid</button>' : '<button class="btn f-letter">Add letter</button><button class="btn f-reopen">Reopen</button>') +
-        (form || f.stage === "order_recovery" || f.stage === "warrant" ? '<button class="btn f-form">Court forms</button>' : "") +
-        '<button class="btn f-edit">Edit details</button></div></div>' +
-        '<div class="card"><h3 style="margin-top:0">Progress</h3><div class="f-tl">' + STAGES.map(function (s, i) {
-          return '<div class="s ' + (i < idx ? "done" : i === idx ? "now" : "") + '">' + s[2] + "</div>"; }).join("") + "</div>" +
+        (isOpen(f) ? '<button class="btn primary f-letter">New letter</button><button class="btn ghost f-paid">Mark paid</button>' : '<button class="btn primary f-letter">Add letter</button><button class="btn ghost f-reopen">Reopen</button>') +
+        (form || f.stage === "order_recovery" || f.stage === "warrant" ? '<button class="btn ghost f-form">Court forms</button>' : "") +
+        '<button class="btn ghost f-edit">Edit details</button></div>' +
+        '<div class="steps">' + STAGES.map(function (s, i) { return '<div class="step' + (i <= idx ? " done" : "") + '"' + (i === idx ? ' style="font-weight:800"' : "") + ">" + s[2] + "</div>"; }).join("") + "</div>" +
         (f.status === "challenging" ? '<p class="hint" style="margin:10px 0 0">You\'re challenging this fine.</p>' : "") + "</div>" +
-        '<div class="card"><h3 style="margin-top:0">Details</h3>' +
+        '<div class="card"><h3>Details</h3>' +
         kv("Vehicle", f.vrm) + kv("Type", S.kinds[f.kind] || f.kind) + kv("Enforcement agent", f.agent ? f.agent + (f.agent_ref ? " · " + f.agent_ref : "") : "") + kv("Contravention", f.contravention) + kv("Where", f.location) +
         kv("When", [d8(f.offence_date), f.offence_time].filter(Boolean).join(" at ")) + kv("Stage", stageName(f.stage)) + kv("Status", STATUS[f.status]) +
         (f.discount_amount && f.stage === "pcn" ? kv("Discount", gbp(f.discount_amount) + (f.discount_until ? " until " + d8(f.discount_until) : "")) : "") +
         kv("Court form", form ? form + (f.stage === "order_recovery" || f.stage === "warrant" ? "" : " (only once there's a court order)") : "None — not a TEC fine") +
         ((f.refs || []).length > 1 ? '<div class="f-kv"><span>References</span><span class="f-refs">' + f.refs.map(function (r) { return "<span>" + esc(r) + "</span>"; }).join("") + "</span></div>" : "") +
         "</div>" +
-        '<div class="card"><h3 style="margin-top:0">Driver &amp; cost</h3>' +
+        '<div class="card"><h3>Driver &amp; cost</h3>' +
         kv("Driver", f.driver_name || "Not set") +
-        '<div class="f-seg f-rc" style="margin-top:10px"><button data-rc="company" class="' + (f.recharge !== "driver" ? "on" : "") + '">Company cost</button><button data-rc="driver" class="' + (f.recharge === "driver" ? "on" : "") + '">Recharge driver</button></div>' +
-        '<div class="btnrow" style="margin-top:10px"><button class="btn small f-driver">' + (f.driver_name ? "Change driver" : "Set driver") + "</button></div></div>" +
-        '<div class="card"><h3 style="margin-top:0">Letters</h3>' + ((f.letters || []).length ? '<div class="f-lets">' + f.letters.slice().reverse().map(function (l) {
+        '<div class="f-seg f-rc" style="margin-top:10px"><button data-rc="company" class="chip' + (f.recharge !== "driver" ? " on" : "") + '">Company cost</button><button data-rc="driver" class="chip' + (f.recharge === "driver" ? " on" : "") + '">Recharge driver</button></div>' +
+        '<div class="btnrow" style="margin-top:10px"><button class="btn ghost small f-driver">' + (f.driver_name ? "Change driver" : "Set driver") + "</button></div></div>" +
+        '<div class="card"><h3>Letters</h3>' + ((f.letters || []).length ? '<div class="f-lets">' + f.letters.slice().reverse().map(function (l) {
           var paths = l.paths || [l.path], urls = l.urls || [l.url];
           return '<div class="f-lgrp"><div class="pp">' + paths.map(function (p, i) {
             var u = urls[i], isPdf = /\.pdf$/i.test(p || "");
             return '<a href="' + esc(u || "#") + '" target="_blank" rel="noopener" style="' + (u && !isPdf ? "background-image:url('" + esc(u) + "')" : "") + '">' + (isPdf ? "PDF" : paths.length > 1 ? i + 1 : "") + "</a>";
           }).join("") + "</div><small>" + esc(stageName(l.stage)) + " · " + esc(dt(l.at)) + (l.others ? " · also covers " + l.others + " other fine" + (l.others > 1 ? "s" : "") : "") + (l.amount ? " · " + gbp(l.amount) : "") + "</small></div>";
         }).join("") + "</div>" : '<p class="hint" style="margin:0">No letters saved yet.</p>') + "</div>" +
-        (f.notes ? '<div class="card"><h3 style="margin-top:0">Notes</h3><p style="margin:0;white-space:pre-wrap">' + esc(f.notes) + "</p></div>" : "") +
-        '<div class="card"><h3 style="margin-top:0">History</h3><div class="f-hl">' + hist.map(function (h) {
+        (f.notes ? '<div class="card"><h3>Notes</h3><p style="margin:0;white-space:pre-wrap">' + esc(f.notes) + "</p></div>" : "") +
+        '<div class="card"><h3>History</h3><div class="f-hl">' + hist.map(function (h) {
           return '<div class="f-hist">' + esc(h.what) + "<small>" + esc(dt(h.at)) + (h.by ? " · " + esc(h.by) : "") + "</small></div>"; }).join("") + "</div>" +
         (hist.length > 3 ? '<button class="f-more f-hmore">See all ' + hist.length + "</button>" : "") + "</div>" +
         '<button class="f-del" style="color:#1E3A5C;margin-right:18px" data-merge="1">Merge with another fine</button><button class="f-del" data-del="1">Delete this fine</button>';
@@ -443,7 +436,7 @@
         });
       };
       el.querySelector("[data-del]").onclick = function () {
-        var ov = overlay(head("Delete this fine?") + '<p class="hint" style="margin-top:0">' + esc(f.pcn) + ' and its letters will be removed for good. Only do this for a fine added by mistake — for a paid or cancelled fine, mark it instead.</p><div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Keep it</button><button class="btn primary f-go" style="background:#B3261E;border-color:#B3261E">Delete</button></div>');
+        var ov = overlay(head("Delete this fine?") + '<p class="hint" style="margin-top:0">' + esc(f.pcn) + ' and its letters will be removed for good. Only do this for a fine added by mistake — for a paid or cancelled fine, mark it instead.</p><div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Keep it</button><button class="btn primary f-go" style="background:#C0392B;border-color:#C0392B">Delete</button></div>');
         ov.q(".f-go").onclick = function () { var b = this; b.disabled = true; call({ action: "delete", id: f.id }).then(function () { S.fines = S.fines.filter(function (x) { return x.id !== f.id; }); S.open = null; ov.close(); draw(); }).catch(function (e) { ov.err(e.message); b.disabled = false; }); };
       };
     }
@@ -459,10 +452,10 @@
       var files = [];
       var ov = overlay(head(existing ? "New letter — " + existing.pcn : "Add a fine") +
         '<div class="f-step1"><div class="f-drop">Take a photo of each page of the letter, or choose a PDF from an email.' +
-        '<button class="btn primary f-cam">Take photo</button><button class="btn f-pick" style="margin-top:8px">Choose photos or PDF</button>' +
+        '<button class="btn primary f-cam">Take photo</button><button class="btn ghost f-pick" style="margin-top:8px">Choose photos or PDF</button>' +
         '<input type="file" accept="image/*" capture="environment" class="f-in-cam" hidden><input type="file" accept="image/*,application/pdf" multiple class="f-in-pick" hidden></div>' +
         '<div class="f-thumbs"></div><div class="f-err" hidden></div>' +
-        '<div class="f-actions"><button class="btn f-manual">Type it in</button><button class="btn primary f-read" disabled>Read letter</button></div></div>');
+        '<div class="f-actions"><button class="btn ghost f-manual">Type it in</button><button class="btn primary f-read" disabled>Read letter</button></div></div>');
       function thumbs() {
         ov.q(".f-thumbs").innerHTML = files.map(function (s) { return /^data:application\/pdf/.test(s) ? "<span>PDF</span>" : '<span style="background-image:url(' + s + ')"></span>'; }).join("");
         ov.q(".f-read").disabled = !files.length;
@@ -544,7 +537,7 @@
         '<label>Contravention</label><input class="i-con" value="' + esc(v.contravention) + '">' +
         '<div class="f-two"><div><label>Full charge (£)</label><input class="i-full" inputmode="decimal" value="' + esc(v.full_amount == null ? "" : v.full_amount) + '"></div><div><label>Status</label><select class="i-status">' + opts(Object.keys(STATUS).map(function (k) { return [k, STATUS[k]]; }), v.status) + "</select></div></div>" +
         '<label>Notes</label><textarea class="i-notes" rows="3">' + esc(v.notes || "") + "</textarea></details>" +
-        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Cancel</button><button class="btn primary f-save">Save</button></div>');
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Cancel</button><button class="btn primary f-save">Save</button></div>');
       if (!f && !opt.update) setTimeout(function () { var p = ov.q(".i-pcn"); if (!p.value) p.focus(); }, 60);
       ov.q(".f-save").onclick = function () {
         var b = this, g = function (s) { return ov.q(s).value.trim(); };
@@ -570,7 +563,7 @@
       var ov = overlay(head("Mark as paid") +
         '<div class="f-two"><div><label>Amount paid (£)</label><input class="i-amt" inputmode="decimal" value="' + esc(f.amount_due == null ? "" : f.amount_due) + '"></div>' +
         '<div><label>Date paid</label><input type="date" class="i-d" value="' + S.today + '"></div></div>' +
-        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Cancel</button><button class="btn primary f-go">Mark paid</button></div>');
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Cancel</button><button class="btn primary f-go">Mark paid</button></div>');
       ov.q(".f-go").onclick = function () {
         var b = this; b.disabled = true;
         quickSave(f, { status: "paid", paid_amount: ov.q(".i-amt").value.trim(), paid_on: ov.q(".i-d").value }).then(function () { ov.close(); }).catch(function () { b.disabled = false; });
@@ -582,7 +575,7 @@
       var ov = overlay(head("Who was driving?") + '<p class="hint" style="margin-top:0">' + esc(f.vrm || "") + (f.offence_date ? " on " + d8(f.offence_date) : "") + (f.offence_time ? " at " + esc(f.offence_time) : "") + '</p><div class="f-sugg"><p class="hint">Checking jobs that day…</p></div>' +
         '<label>Driver</label><select class="i-drv"><option value="">Not set</option>' + S.team.map(function (t) { return '<option value="' + t.id + '"' + (f.driver_id === t.id ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("") + '<option value="_other">Someone else…</option></select>' +
         '<input class="i-oth" placeholder="Name" hidden style="margin-top:8px" value="' + esc(f.driver_id ? "" : f.driver_name || "") + '">' +
-        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Cancel</button><button class="btn primary f-go">Save</button></div>');
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Cancel</button><button class="btn primary f-go">Save</button></div>');
       var sel = ov.q(".i-drv"), oth = ov.q(".i-oth");
       if (!f.driver_id && f.driver_name) { sel.value = "_other"; oth.hidden = false; }
       sel.onchange = function () { oth.hidden = sel.value !== "_other"; };
@@ -615,18 +608,18 @@
       var ov = overlay(head("Court forms — " + f.pcn) +
         (f.stage !== "order_recovery" && f.stage !== "warrant" && f.stage !== "enforcement" ? '<div class="f-note warn">These forms are only used once the Traffic Enforcement Centre has sent an <b>Order for Recovery</b>. At this stage, pay or challenge it with ' + esc(f.issuer || "the issuer") + " directly.</div>" : "") +
         (!me.first || !me.last ? '<div class="f-note warn">Add your full name in Settings first — it goes on the form. <a href="#" class="f-set">Open Settings</a></div>' : "") +
-        '<label>Form</label><div class="f-seg f-which"><button data-w="' + main + '" class="on">' + main + (main === "TE13" ? " · witness statement" : " · statutory declaration") + '</button><button data-w="TE14">TE14 · late</button></div>' +
+        '<label>Form</label><div class="f-seg f-which"><button data-w="' + main + '" class="chip on">' + main + '</button><button data-w="TE14" class="chip">TE14 (late)</button></div>' +
         '<div class="f-main"><label>Your ground (pick one)</label>' + Object.keys(G).map(function (k) {
-          return '<label class="f-opt" style="text-transform:none;letter-spacing:0;font-weight:500;color:#1F2A36;margin:8px 0 0"><input type="radio" name="g" value="' + k + '"><span><b>' + k + "</b>" + esc(G[k]) + "</span></label>"; }).join("") +
+          return '<label class="f-opt"><input type="radio" name="g" value="' + k + '"><span><b>' + k + "</b>" + esc(G[k]) + "</span></label>"; }).join("") +
         (main === "TE13" ? '<div class="f-c" hidden><label>About the appeal</label><select class="i-ap"><option value="noResponse">No response to the appeal</option><option value="notDetermined">Not decided before the charge certificate</option><option value="inFavour">Decided in our favour</option></select><label>Case reference (if known)</label><input class="i-cref"></div>' +
           '<div class="f-d" hidden><div class="f-two"><div><label>Date paid</label><input type="date" class="i-pdate" value="' + esc(f.paid_on || "") + '"></div><div><label>Paid by</label><select class="i-pby"><option value="debit">Debit card</option><option value="credit">Credit card</option><option value="cheque">Cheque</option><option value="cash">Cash</option></select></div></div><label>Receipt reference</label><input class="i-rref"></div>' : "") +
         (late ? '<div class="f-note warn">The deadline on the court order has passed, so send <b>TE14</b> with it as well (switch to TE14 above to fill it in).</div>' : "") + "</div>" +
-        '<div class="f-late" hidden><label class="f-opt" style="text-transform:none;letter-spacing:0;font-weight:500;color:#1F2A36"><input type="checkbox" class="i-more"><span><b>Asking for more time</b>Tick if the deadline hasn\'t passed yet and you just need longer. Leave unticked if it\'s already late.</span></label>' +
+        '<div class="f-late" hidden><label class="f-opt"><input type="checkbox" class="i-more"><span><b>Asking for more time</b>Tick if the deadline hasn\'t passed yet and you just need longer. Leave unticked if it\'s already late.</span></label>' +
         '<label>Why it\'s late</label><textarea class="i-why" rows="4" placeholder="e.g. The order for recovery went to our old address and only reached us on 20 December."></textarea>' +
         '<p class="hint" style="margin:6px 0 0">Explain why you couldn\'t send it in time — not why you dispute the fine. Send it together with the ' + main + ".</p></div>" +
         '<div class="f-note">' + (main === "PE3" ? "<b>PE3 must be signed in front of a solicitor (Commissioner for Oaths), a court officer or a magistrate</b> before you send it. They may charge a small fee." : "Sign and date it by hand where shown.") +
         ' Then email it to <b>tec@justice.gov.uk</b> or post it to the Traffic Enforcement Centre, Northampton NN1 2LH. Nothing is sent automatically. Only tick a ground that\'s true: it\'s a statement to the court.</div>' +
-        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Close</button><button class="btn primary f-go">Fill in form</button></div>');
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Close</button><button class="btn primary f-go">Fill in form</button></div>');
       var which = main;
       Array.prototype.forEach.call(ov.querySelectorAll(".f-which button"), function (b) {
         b.onclick = function () { which = b.getAttribute("data-w"); Array.prototype.forEach.call(ov.querySelectorAll(".f-which button"), function (x) { x.classList.toggle("on", x === b); }); ov.q(".f-main").hidden = which === "TE14"; ov.q(".f-late").hidden = which !== "TE14"; ov.err(""); };
@@ -672,8 +665,8 @@
         '<div class="f-two"><div>' + f("title", "Title", "Mr") + "</div><div>" + f("first", "First name") + "</div></div>" + f("last", "Last name") + f("position", "Position", "Director") +
         f("company", "Company name") + f("line1", "Address line 1") + f("line2", "Address line 2") + '<div class="f-two"><div>' + f("town", "Town") + "</div><div>" + f("postcode", "Postcode") + "</div></div>" + f("email", "Email for the court", "you@renowize.co.uk") +
         '<h3 style="margin:20px 0 0">Vehicles</h3><p class="hint" style="margin:4px 0 0">Each van and who usually drives it — used to suggest the driver.</p><div class="f-vs"></div>' +
-        '<button class="btn small f-vadd" style="margin-top:10px">+ Add vehicle</button>' +
-        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn f-x">Cancel</button><button class="btn primary f-go">Save</button></div>');
+        '<button class="btn ghost small f-vadd" style="margin-top:10px">+ Add vehicle</button>' +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Cancel</button><button class="btn primary f-go">Save</button></div>');
       function vdraw() {
         ov.q(".f-vs").innerHTML = vs.map(function (v, i) {
           return '<div class="f-vrow" data-i="' + i + '"><input class="v-r" value="' + esc(v.vrm) + '" placeholder="Reg" autocapitalize="characters" style="max-width:110px"><select class="v-d"><option value="">Usual driver…</option>' +
