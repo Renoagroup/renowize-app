@@ -46,7 +46,7 @@
     ".rz-lx .l-row .m{font-size:.8rem;color:var(--rz-muted,#5A6573);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
     ".rz-lx .l-row .r{text-align:right;white-space:nowrap;font-size:.78rem;color:var(--rz-muted,#5A6573)}.rz-lx .l-row .r b{display:block;font:700 .95rem 'Archivo',sans-serif;color:var(--rz-ink,#1F2A36)}" +
     ".l-pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:600;margin-top:5px;background:#E7EDF4;color:#3E6FA5}" +
-    ".l-pill.amber{background:#F6EDD9;color:#96700F}.l-pill.red{background:#FDF3F1;color:#C0392B}.l-pill.green{background:#E3EFE7;color:#2E7D4F}.l-pill.grey{background:#EEF0F2;color:#5A6573}.l-pill.clay{background:#F8E9E1;color:#AD5B35}" +
+    ".l-pill.amber{background:#F6EDD9;color:#96700F}.l-pill.blue{background:#E6EEF7;color:#1E3A5C}.l-pill.red{background:#FDF3F1;color:#C0392B}.l-pill.green{background:#E3EFE7;color:#2E7D4F}.l-pill.grey{background:#EEF0F2;color:#5A6573}.l-pill.clay{background:#F8E9E1;color:#AD5B35}" +
     ".rz-lx .l-more{border:0;background:none;color:var(--rz-navy,#1E3A5C);font-weight:600;font-size:.85rem;padding:10px 0 2px;cursor:pointer;font-family:inherit}" +
     ".rz-lx .l-empty{color:var(--rz-muted,#5A6573);font-size:.9rem;padding:6px 0}" +
     ".l-ov .l-thread{display:flex;flex-direction:column;gap:10px;margin-top:12px}.l-ov .l-msg{border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}" +
@@ -91,6 +91,7 @@
         replies: p.filter(function (x) { return x.status === "replied" || x.status === "interested"; }).length,
         unread: m.filter(function (x) { return x.direction === "in" && !x.is_read; }).length,
         tnew: t.filter(function (x) { return x.status === "new"; }).length,
+        pnew: ((S.data && S.data.partners) || []).filter(function (x) { return x.status === "new"; }).length,
         tsoon: t.filter(function (x) { var d = daysTo(x.deadline); return x.status !== "ignored" && d !== null && d >= 0 && d <= 7; }).length
       };
     }
@@ -105,13 +106,14 @@
         '<button class="l-stat' + (c.replies ? " clay" : "") + '" data-t="messages"><b>' + c.replies + "</b><span>Replies to follow up</span></button>" +
         '<button class="l-stat' + (webCount() ? " clay" : "") + '" data-t="website"><b>' + webCount() + "</b><span>New website enquiries</span></button>" +
         '<button class="l-stat" data-t="tenders"><b>' + c.tnew + "</b><span>New tenders" + (c.tsoon ? " · " + c.tsoon + " closing this week" : "") + "</span></button></div>" +
-        '<div class="l-tabs">' + [["website", "Website", webCount()], ["prospects", "Prospects", c.drafts], ["tenders", "Tenders", c.tnew], ["messages", "Messages", c.unread]].map(function (x) {
+        '<div class="l-tabs">' + [["website", "Website", webCount()], ["prospects", "Prospects", c.drafts], ["tenders", "Tenders", c.tnew], ["messages", "Messages", c.unread], ["contractors", "Contractors", c.pnew]].map(function (x) {
           return '<button class="chip' + (S.tab === x[0] ? " on" : "") + '" data-tab="' + x[0] + '">' + x[1] + (x[2] ? "<i>" + x[2] + "</i>" : "") + "</button>"; }).join("") + "</div>";
       if (S.err && !S.data) h += '<div class="l-banner">' + esc(S.err) + "</div>";
       else if (!S.data && S.tab !== "website") h += '<p class="l-empty">Loading…</p>';
       else if (S.tab === "prospects") h += prospects();
       else if (S.tab === "tenders") h += tenders();
       else if (S.tab === "messages") h += messages();
+      else if (S.tab === "contractors") h += contractors();
       slot.innerHTML = h;
       wire();
     }
@@ -181,7 +183,40 @@
           return '<div class="l-row' + (g.unread ? " unread" : "") + '" data-p="' + id + '"><span class="l-av">' + esc(initials(p)) + '</span><div class="main"><div class="t">' + esc(nm(p)) + (p.company ? ' <span style="font-weight:400;color:#5A6573">· ' + esc(p.company) + "</span>" : "") + '</div><div class="m">' + (x.direction === "out" ? "You: " : "") + esc(x.subject || "") + "</div>" + (g.unread ? '<span class="l-pill clay">New reply</span>' : "") + '</div><div class="r">' + esc(dtt(x.sent_at)) + "<br>" + g.n + " email" + (g.n > 1 ? "s" : "") + "</div></div>"; }, 10) : '<p class="l-empty">No conversations yet. Emails you send and the replies you get will show here.</p>') + "</div>";
     }
 
+    var PST = { new: ["New", "clay"], contacted: ["Contacted", "blue"], demo: ["Demo booked", "blue"], signed_up: ["Signed up", "green"], quoted: ["Quoted", "blue"], won: ["Won · 10% due", "green"], not_now: ["Not now", "grey"], lost: ["Lost", "grey"] };
+    function contractors() {
+      var all = S.data.partners || [], w = all.filter(function (x) { return x.kind !== "referral"; }), r = all.filter(function (x) { return x.kind === "referral"; });
+      function prow(x) {
+        var st = PST[x.status] || [x.status, "grey"];
+        var sub = x.kind === "referral" ? [x.job_location, x.job_value, x.company].filter(Boolean).join(" · ") : [x.company, x.trade, x.team_size ? x.team_size + " people" : ""].filter(Boolean).join(" · ");
+        return '<div class="l-row" data-pi="' + x.id + '"><span class="l-av">' + esc(initials({ first_name: x.name })) + '</span><div class="main"><div class="t">' + esc(x.name || "") + '</div><div class="m">' + esc(sub) + '</div><span class="l-pill ' + st[1] + '">' + esc(st[0]) + '</span></div><div class="r">' + esc(dtt(x.created_at)) + "</div></div>";
+      }
+      return '<p class="l-meta">Sign-ups and referred jobs from <b>renowize.co.uk/contractors</b>. You get a phone alert for each one.</p>' +
+        '<h3 class="l-h">Jobs referred to us · ' + r.length + '</h3><div class="card">' + (r.length ? list("pr", r, prow, 6) : '<p class="l-empty">None yet. Contractors who pass you a job earn 10% once it\'s done and paid.</p>') + "</div>" +
+        '<h3 class="l-h">Want the app · ' + w.length + '</h3><div class="card">' + (w.length ? list("pw", w, prow, 6) : '<p class="l-empty">No sign-ups yet.</p>') + "</div>";
+    }
+    function openPI(id) {
+      var x = (S.data.partners || []).filter(function (y) { return y.id === id; })[0]; if (!x) return;
+      var tel = x.phone ? x.phone.replace(/\s/g, "") : "";
+      var kv = [["Company", esc(x.company)], ["Phone", x.phone ? '<a href="tel:' + esc(tel) + '">' + esc(x.phone) + "</a>" : ""], ["Email", x.email ? '<a href="mailto:' + esc(x.email) + '">' + esc(x.email) + "</a>" : ""]];
+      if (x.kind === "referral") kv.push(["Where", esc(x.job_location)], ["Value", esc(x.job_value)]);
+      else kv.push(["Trade", esc(x.trade)], ["Team", esc(x.team_size)], ["Wants", esc((x.interests || []).join(", "))]);
+      kv.push(["From", esc(x.source)]);
+      var keys = Object.keys(PST).filter(function (k) { return x.kind === "referral" ? ["signed_up", "demo"].indexOf(k) < 0 : ["quoted", "won"].indexOf(k) < 0; });
+      var ov = overlay(head(x.kind === "referral" ? "Referred job" : "Wants the app") + '<h3 style="margin:0 0 6px;font-size:1.05rem">' + esc(x.name || "") + "</h3>" +
+        '<div class="l-kv">' + kv.filter(function (l) { return l[1]; }).map(function (l) { return "<span>" + l[0] + "</span> " + l[1]; }).join("<br>") + "</div>" +
+        (x.job_details ? '<div class="l-desc" style="margin-top:10px">' + esc(x.job_details) + "</div>" : "") +
+        (x.message ? '<div class="l-desc" style="margin-top:10px">' + esc(x.message) + "</div>" : "") +
+        (x.kind === "referral" ? '<p class="l-meta" style="margin-top:10px">Pay them 10% of the job value once it\'s done and the customer has paid.</p>' : "") +
+        (tel ? '<div class="f-actions"><a class="btn primary" href="tel:' + esc(tel) + '">Call ' + esc((x.name || "").split(" ")[0]) + "</a></div>" : "") +
+        '<div class="l-chips">' + keys.map(function (k) { return '<button class="chip' + (x.status === k ? " on" : "") + '" data-s="' + k + '">' + PST[k][0] + "</button>"; }).join("") + "</div>" +
+        '<label>Notes</label><textarea class="pi-n" rows="3">' + esc(x.notes || "") + '</textarea><div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost pi-save">Save notes</button></div>');
+      function save(stt) { return call({ action: "partner", id: x.id, status: stt, notes: ov.q(".pi-n").value }).then(function () { x.status = stt; x.notes = ov.q(".pi-n").value; ov.close(); draw(); }).catch(function (e) { ov.err(e.message); }); }
+      Array.prototype.forEach.call(ov.querySelectorAll("[data-s]"), function (c) { c.onclick = function () { save(c.getAttribute("data-s")); }; });
+      ov.q(".pi-save").onclick = function () { save(x.status); };
+    }
     function wire() {
+      Array.prototype.forEach.call(slot.querySelectorAll("[data-pi]"), function (b) { b.onclick = function () { openPI(b.getAttribute("data-pi")); }; });
       Array.prototype.forEach.call(slot.querySelectorAll("[data-tab]"), function (b) { b.onclick = function () { setTab(b.getAttribute("data-tab")); }; });
       Array.prototype.forEach.call(slot.querySelectorAll(".l-stat[data-t]"), function (b) { b.onclick = function () { setTab(b.getAttribute("data-t")); }; });
       Array.prototype.forEach.call(slot.querySelectorAll("[data-more]"), function (b) { b.onclick = function () { var k = b.getAttribute("data-more"); S.more[k] = !S.more[k]; draw(); }; });

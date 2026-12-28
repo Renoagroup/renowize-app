@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For contractors · Renowize</title>
+<meta name="description" content="The job management app we built to run Renowize, now for other contractors. Plus a shared job pool, and 10% commission on jobs you pass to us.">
+<meta name="theme-color" content="#14283F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14283F;--navy2:#1E3A5C;--clay:#C2693F;--clayd:#A9542F;--clayl:#E8875A;--ink:#1B2430;--muted:#55606E;--line:#E3E7EC;--bg:#F5F3EE}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}a{color:inherit}
+.hero{background:var(--navy);color:#fff;padding:18px 18px 40px}
+.in{max-width:1080px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top img{height:38px;width:auto;display:block}
+.top a.btnl{font-weight:700;font-size:.92rem;text-decoration:none;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 14px;white-space:nowrap}
+.kick{font-size:.8rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#B7C8DA;margin:40px 0 10px}
+h1{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(2.2rem,6.5vw,3.5rem);line-height:.98;letter-spacing:-.03em;margin:0;max-width:16ch}
+h1 span{color:var(--clayl)}
+.lead{font-size:1.1rem;color:#DCE6F0;margin:16px 0 0;max-width:38em}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border:0;border-radius:14px;background:var(--clayd);color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;text-decoration:none}
+.btn:hover{background:#934826}.btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.4)}.btn:disabled{opacity:.6}
+section{max-width:1080px;margin:0 auto;padding:44px 18px 0}
+h2{font-family:Archivo,sans-serif;font-weight:800;font-size:1.7rem;letter-spacing:-.02em;margin:0 0 8px;line-height:1.1}
+.sub{color:var(--muted);margin:0 0 20px;max-width:40em}
+.three{display:grid;grid-template-columns:1fr;gap:14px}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 1px 2px rgba(20,33,61,.06),0 6px 20px rgba(20,33,61,.05)}
+.card h3{font-family:Archivo,sans-serif;font-weight:800;font-size:1.2rem;margin:0 0 6px}
+.card p{margin:0;color:var(--muted)}
+.num{width:40px;height:40px;border-radius:12px;background:#FBEEE6;color:var(--clayd);display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:12px}
+.feat{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:10px}
+.feat li{background:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.feat svg{flex:0 0 20px;width:20px;height:20px;margin-top:2px}
+.feat b{display:block}
+.plans{display:grid;grid-template-columns:1fr;gap:14px}
+.plan{background:#fff;border-radius:20px;padding:22px;border:1.5px solid transparent}
+.plan.hi{border-color:var(--navy);box-shadow:0 0 0 1.5px var(--navy) inset}
+.plan .pn{font-weight:700;color:var(--muted);font-size:.9rem;text-transform:uppercase;letter-spacing:.1em}
+.plan .pr{font-family:Archivo,sans-serif;font-weight:900;font-size:2.4rem;letter-spacing:-.02em;margin:6px 0 2px}
+.plan .pr small{font-size:1rem;font-weight:600;color:var(--muted)}
+.plan ul{margin:12px 0 0;padding-left:18px;color:var(--ink)}
+.plan li{margin:4px 0}
+.note{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+.formwrap{max-width:640px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{border:1.5px solid #C9D3DE;background:#fff;color:var(--navy);font:inherit;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+label.f{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+.opt{font-weight:400;color:var(--muted)}
+input.t,textarea.t,select.t{width:100%;font:inherit;font-size:1rem;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;background:#fff;color:var(--ink)}
+input.t:focus,textarea.t:focus,select.t:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,58,92,.15)}
+textarea.t{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checks{display:grid;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--navy);flex:0 0 20px}
+.err{color:#A4281D;font-weight:600;font-size:.9rem;margin:10px 0 0}
+.ok{background:#E3EFE7;color:#2E7D4F;border-radius:14px;padding:16px;font-weight:600}
+@media (max-width:420px){.row2{grid-template-columns:1fr;gap:0}}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:40px 18px}
+@media (min-width:860px){.three{grid-template-columns:repeat(3,1fr)}.plans{grid-template-columns:repeat(3,1fr)}.feat{grid-template-columns:1fr 1fr}.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="in">
+    <div class="top">
+      <a href="https://renowize.co.uk" aria-label="Renowize home"><img src="/quote/img/logo-white.png" alt="Renowize Property Services" width="127" height="38"></a>
+      <a class="btnl" href="#join">Join the waiting list</a>
+    </div>
+    <p class="kick">For contractors</p>
+    <h1>The app we built to run Renowize. <span>Now for your business.</span></h1>
+    <p class="lead">Jobs, quotes, invoices, photo reports and leads in one place, built by a London contractor for contractors. Plus a shared pool of jobs, and 10% commission on any job you pass to us.</p>
+    <div class="cta"><a class="btn" href="#join">Get early access</a><a class="btn ghost" href="#refer">Refer a job, earn 10%</a></div>
+  </div>
+</header>
+
+<section>
+  <h2>Three ways to work with us</h2>
+  <p class="sub">Use one, or all three.</p>
+  <div class="three">
+    <div class="card"><div class="num">1</div><h3>Run your business on our app</h3><p>The same system we use every day: job sheets, quotes, invoices synced to QuickBooks, team logins, photo reports and website leads. Under your own name and logo.</p></div>
+    <div class="card"><div class="num">2</div><h3>Share jobs in the pool</h3><p>Got work you can't take on? Post it to the pool and another vetted contractor picks it up. Short on work? Pick up jobs from other members.</p></div>
+    <div class="card"><div class="num">3</div><h3>Pass jobs to us, earn 10%</h3><p>Send us work in London and the M25 that isn't right for you. When the job's done and paid, you get 10% of the job value.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>What's in the app</h2>
+  <p class="sub">Works on any phone or computer. No installs, no per-user fees.</p>
+  <ul class="feat">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#A9542F" stroke-width="2.5" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Jobs and job board</b>Every job by status, from quote to invoiced, with photos before, during and after.</div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#A9542F" stroke-width="2.5" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Quotes and invoices</b>Sent from the app and synced with QuickBooks, with UK VAT handled.</div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#A9542F" stroke-width="2.5" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Team logins and timesheets</b>Engineers see their jobs, log hours and upload photos. You approve.</div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#A9542F" stroke-width="2.5" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Materials and receipts</b>Snap a receipt, add your markup, bill it to the customer.</div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#A9542F" stroke-width="2.5" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Leads in one place</b>Website enquiries, call-back requests and public tenders, with phone alerts.</div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#A9542F" stroke-width="2.5" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Customer updates</b>Customers see quotes, accept online and get a photo report when the job's done.</div></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Simple pricing per company</h2>
+  <p class="sub">One price for the business, not per person.</p>
+  <div class="plans">
+    <div class="plan"><div class="pn">Starter</div><div class="pr">£49<small> /month</small></div><p style="margin:0;color:var(--muted)">For small teams</p><ul><li>Up to 3 users</li><li>Jobs, quotes, invoices</li><li>Photo reports</li></ul></div>
+    <div class="plan hi"><div class="pn">Pro</div><div class="pr">£99<small> /month</small></div><p style="margin:0;color:var(--muted)">For growing contractors</p><ul><li>Up to 10 users</li><li>Everything in Starter</li><li>QuickBooks sync</li><li>Website leads &amp; marketing</li></ul></div>
+    <div class="plan"><div class="pn">Business</div><div class="pr">£199<small> /month</small></div><p style="margin:0;color:var(--muted)">For established firms</p><ul><li>Unlimited users</li><li>Everything in Pro</li><li>Outreach and tenders</li><li>Priority support</li></ul></div>
+  </div>
+  <p class="note">Prices exclude VAT. Job pool: a 5% fee on the value of jobs you win through it. Early-access members help shape what we build next.</p>
+</section>
+
+<section id="join">
+  <div class="split">
+    <div>
+      <h2 id="join-h">Get early access</h2>
+      <p class="sub">We're opening the app to a small group of contractors first. Leave your details and we'll call you for a walk-through.</p>
+      <p class="sub" id="refer" style="scroll-margin-top:20px"><b>Got a job for us?</b> Switch to "Refer a job" and tell us about it. We'll contact the customer, and pay you 10% of the job value once it's done and paid.</p>
+    </div>
+    <div class="formwrap card">
+      <div class="tabs" role="tablist" aria-label="Choose a form">
+        <button class="tab" role="tab" id="t-wait" aria-selected="true" type="button">Early access</button>
+        <button class="tab" role="tab" id="t-ref" aria-selected="false" type="button">Refer a job</button>
+      </div>
+      <form id="pf" novalidate>
+        <div class="row2">
+          <div><label class="f" for="p-name">Your name</label><input class="t" id="p-name" autocomplete="name" required></div>
+          <div><label class="f" for="p-company">Company</label><input class="t" id="p-company" autocomplete="organization"></div>
+        </div>
+        <div class="row2">
+          <div><label class="f" for="p-phone">Phone</label><input class="t" id="p-phone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+          <div><label class="f" for="p-email">Email <span class="opt">(optional)</span></label><input class="t" id="p-email" type="email" autocomplete="email"></div>
+        </div>
+        <div id="w-only">
+          <div class="row2">
+            <div><label class="f" for="p-trade">Your trade</label><select class="t" id="p-trade"><option>General building</option><option>Maintenance</option><option>Electrical</option><option>Plumbing &amp; heating</option><option>Fit-out &amp; refurbishment</option><option>Other</option></select></div>
+            <div><label class="f" for="p-size">Team size</label><select class="t" id="p-size"><option>Just me</option><option>2–3</option><option>4–10</option><option>11–25</option><option>25+</option></select></div>
+          </div>
+          <label class="f">I'm interested in</label>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="int" value="App" checked><span>Using the app for my business</span></label>
+            <label class="check"><input type="checkbox" name="int" value="Job pool"><span>Sharing and picking up jobs in the pool</span></label>
+            <label class="check"><input type="checkbox" name="int" value="Referrals"><span>Passing jobs to Renowize for 10%</span></label>
+          </div>
+        </div>
+        <div id="r-only" hidden>
+          <label class="f" for="r-details">What's the job?</label><textarea class="t" id="r-details" placeholder="e.g. full refurb of a 2-bed flat, customer wants to start in March"></textarea>
+          <div class="row2">
+            <div><label class="f" for="r-loc">Where?</label><input class="t" id="r-loc" placeholder="Area or postcode"></div>
+            <div><label class="f" for="r-val">Rough value <span class="opt">(optional)</span></label><input class="t" id="r-val" placeholder="e.g. £8,000"></div>
+          </div>
+          <p class="note">We'll contact the customer and keep you updated. Your 10% is paid when the job's completed and the customer has paid us.</p>
+        </div>
+        <label class="f" for="p-msg">Anything else? <span class="opt">(optional)</span></label><textarea class="t" id="p-msg" style="min-height:70px"></textarea>
+        <input type="text" id="p-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+        <p class="err" id="p-err" hidden></p>
+        <button class="btn" type="submit" id="p-send" style="width:100%;margin-top:16px">Join the waiting list</button>
+      </form>
+      <div class="ok" id="p-ok" hidden></div>
+    </div>
+  </div>
+</section>
+<footer>Renowize Property Services · London &amp; within the M25 · <a href="tel:+447838702618">07838 702618</a> · <a href="mailto:info@renowize.co.uk">info@renowize.co.uk</a></footer>
+<script>
+(function () {
+  var SB = "https://jekuznpxhpkuntjyxkwh.supabase.co/rest/v1/partner_interest", KEY = "sb_publishable_QjDAu-AOsRuIrxc9iCUD8A_OmjgE5D0";
+  var q = new URLSearchParams(location.search), src = (q.get("src") || q.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
+  var mode = location.hash === "#refer" ? "referral" : "waitlist";
+  var $ = function (id) { return document.getElementById(id); };
+  function setMode(m) {
+    mode = m; $("t-wait").setAttribute("aria-selected", m === "waitlist"); $("t-ref").setAttribute("aria-selected", m === "referral");
+    $("w-only").hidden = m !== "waitlist"; $("r-only").hidden = m !== "referral";
+    $("p-send").textContent = m === "referral" ? "Send the job" : "Join the waiting list";
+    $("join-h").textContent = m === "referral" ? "Refer a job, earn 10%" : "Get early access";
+  }
+  $("t-wait").onclick = function () { setMode("waitlist"); }; $("t-ref").onclick = function () { setMode("referral"); };
+  document.querySelectorAll('a[href="#refer"]').forEach(function (a) { a.addEventListener("click", function () { setMode("referral"); }); });
+  setMode(mode);
+  $("pf").onsubmit = function (e) {
+    e.preventDefault(); if ($("p-hp").value) return;
+    var err = $("p-err"), b = $("p-send"), name = $("p-name").value.trim(), phone = $("p-phone").value.replace(/[^\d+ ]/g, "").trim();
+    if (name.length < 2) { err.textContent = "Please add your name."; err.hidden = false; return; }
+    if (phone.replace(/\D/g, "").length < 10) { err.textContent = "Please add a phone number."; err.hidden = false; return; }
+    if (mode === "referral" && $("r-details").value.trim().length < 5) { err.textContent = "Tell us a bit about the job."; err.hidden = false; return; }
+    err.hidden = true; b.disabled = true; b.textContent = "Sending…";
+    var body = { kind: mode, name: name.slice(0, 120), company: $("p-company").value.trim().slice(0, 120), phone: phone.slice(0, 40), email: $("p-email").value.trim().slice(0, 200),
+      message: $("p-msg").value.trim().slice(0, 2000), source: ("contractors page" + (src ? " · " + src : "")).slice(0, 80) };
+    if (mode === "waitlist") { body.trade = $("p-trade").value; body.team_size = $("p-size").value; body.interests = Array.prototype.map.call(document.querySelectorAll('input[name="int"]:checked'), function (i) { return i.value; }); }
+    else { body.job_details = $("r-details").value.trim().slice(0, 2000); body.job_location = $("r-loc").value.trim().slice(0, 80); body.job_value = $("r-val").value.trim().slice(0, 40); }
+    if (!/renowize\.co\.uk$|netlify\.app$/.test(location.hostname)) { return finish(name); } // preview: nothing is sent
+    fetch(SB, { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + KEY, Prefer: "return=minimal" }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); finish(name); })
+      .catch(function () { err.innerHTML = 'Sorry, that didn\'t send. Please call <a href="tel:+447838702618">07838 702618</a>.'; err.hidden = false; b.disabled = false; b.textContent = "Try again"; });
+  };
+  function finish(name) {
+    $("pf").hidden = true; var ok = $("p-ok"); ok.hidden = false;
+    ok.textContent = mode === "referral" ? "Thanks " + name.split(" ")[0] + ". We've got the job details and will be in touch shortly." : "Thanks " + name.split(" ")[0] + ", you're on the list. We'll call you to arrange a walk-through.";
+  }
+})();
+</script>
+</body>
+</html>
