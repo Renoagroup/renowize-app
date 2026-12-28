@@ -109,6 +109,13 @@
     ".f-stage.pill{background:#EAF0F7;color:#3E6FA5}.f-stage.s-nto{background:#F6EDD9;color:#7A5A0C}.f-stage.s-cc{background:#FCEFE3;color:#9A4A12}.f-stage.s-court{background:#FBE9E7;color:#A4281D}" +
     ".f-stage.s-bailiff{background:#F3E1F0;color:#7B2A6B}.f-stage.s-rej{background:#E9ECF0;color:#1E3A5C}.f-stage.s-done{background:#E6F2EA;color:#2E7D4F}" +
     ".rz-fines .f-th{display:none}" +
+    ".rz-fines .f-tools{display:flex;gap:8px;margin-top:10px}.rz-fines .f-tools .btn{flex:1;margin:0}.f-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px;border-radius:999px;background:var(--rz-clay,#C2693F);color:#fff;font-size:.72rem;font-weight:700}.f-cnt.grey{background:#EFEBE3;color:#5A6573}" +
+    ".rz-fines .f-steps ol{margin:8px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(--rz-ink,#1F2A36)}" +
+    ".rz-fines .f-crow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #F0ECE4;font-size:.9rem;color:var(--rz-ink,#1F2A36);margin:0}.rz-fines .f-crow:first-of-type{border-top:0}.rz-fines .f-crow.done{opacity:.75}" +
+    ".rz-fines .f-crow input,.rz-fines .c-send input,.f-ov .d-ag{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;min-height:0;padding:0;margin:0;border:0;flex:0 0 20px;accent-color:var(--rz-navy,#1E3A5C)}" +
+    ".rz-fines .f-note{background:var(--rz-ground,#F7F5F0);border-radius:14px;padding:12px 14px;font-size:.88rem;line-height:1.45;margin:12px 0;color:var(--rz-ink,#1F2A36)}.rz-fines .f-note.warn{background:#FFF6E5;color:#6B4A00}.rz-fines .f-note a{color:inherit;font-weight:700}" +
+    ".rz-fines .c-send .f-opt{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--rz-ink,#1F2A36)}.rz-fines .c-send .f-opt b{display:block}.rz-fines .c-sp{width:20px;flex:0 0 20px}.rz-fines .c-main{flex:1;min-width:0;line-height:1.6}.rz-fines .c-amt{font:800 .95rem 'Archivo',sans-serif;white-space:nowrap}" +
+    ".rz-fines .f-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rz-fines .c-why{width:100%;box-sizing:border-box;font-size:.92rem;line-height:1.5}" +
     ".rz-fines .card.jobhero .steps .step{white-space:normal;line-height:1.2;min-width:0;flex:1 1 calc(33.3% - 6px);padding:4px}" +
     ".rz-fines .f-row .f-stage{white-space:normal;line-height:1.25}" +
     "@media (min-width:1024px){" +
@@ -321,7 +328,7 @@
       el.innerHTML = '<div class="f-top"><h2>Fines</h2></div><p class="hint">Loading…</p>';
       call({ action: "list" }).then(function (r) {
         S.fines = r.fines || []; S.kinds = r.kinds || {}; S.grounds = r.grounds || {}; S.settings = r.settings || {};
-        S.vehicles = r.vehicles || []; S.team = r.team || []; S.today = r.today || todayStr();
+        S.vehicles = r.vehicles || []; S.team = r.team || []; S.today = r.today || todayStr(); S.drivers = r.drivers || []; S.mail = !!r.mail;
         if (wantId && S.fines.some(function (f) { return f.id === wantId; })) { S.open = wantId; }
         wantId = null;
         draw();
@@ -338,7 +345,7 @@
     }
     function byId(id) { return S.fines.filter(function (f) { return f.id === id; })[0]; }
     function wide() { return window.matchMedia && window.matchMedia("(min-width: 1180px)").matches; }
-    function draw() { setTimeout(updatePill, 0); if (S.view === "import") drawImport(); else if (S.open && byId(S.open)) { if (wide()) drawSplit(byId(S.open)); else drawFine(byId(S.open)); } else { S.open = null; drawList(); } window.scrollTo(0, 0); }
+    function draw() { setTimeout(updatePill, 0); if (S.view === "court") drawCourt(); else if (S.view === "import") drawImport(); else if (S.open && byId(S.open)) { if (wide()) drawSplit(byId(S.open)); else drawFine(byId(S.open)); } else { S.open = null; drawList(); } window.scrollTo(0, 0); }
     // computer: the list stays on the left and the open fine shows beside it
     function drawSplit(f) {
       var root = el;
@@ -377,7 +384,8 @@
         '<button class="f-stat hero' + (S.stat === "owed" ? " on" : "") + '" data-stat="owed"><span>Outstanding</span><b>' + gbp(owed) + '</b><span>' + open.length + ' open fine' + (open.length === 1 ? "" : "s") + '</span></button>' +
         '<button class="f-stat red' + (S.stat === "court" ? " on" : "") + '" data-stat="court"><span>At court / bailiff</span><b>' + court.length + '</b><span>TE13 / PE3 forms</span></button>' +
         '<button class="f-stat amber' + (S.stat === "week" ? " on" : "") + '" data-stat="week"><span>Due this week</span><b>' + week.length + '</b><span>next 7 days</span></button>' +
-        '<button class="f-stat red' + (S.stat === "over" ? " on" : "") + '" data-stat="over"><span>Overdue</span><b>' + over.length + '</b><span>past a deadline</span></button></div>' + importStrip() +
+        '<button class="f-stat red' + (S.stat === "over" ? " on" : "") + '" data-stat="over"><span>Overdue</span><b>' + over.length + '</b><span>past a deadline</span></button></div>' +
+        '<div class="f-tools"><button class="btn ghost f-court">Court forms' + (court.length ? ' <span class="f-cnt">' + court.length + "</span>" : "") + '</button><button class="btn ghost f-drv">Drivers' + (S.drivers && S.drivers.length ? ' <span class="f-cnt grey">' + S.drivers.length + "</span>" : "") + "</button></div>" + importStrip() +
         (S.stat ? '<p class="hint" style="margin:10px 0 0">Showing: ' + { week: "due this week", over: "overdue", owed: "all outstanding", court: "at court or with bailiffs" }[S.stat] + ' · <a href="#" class="f-clear">show all</a></p>' :
           '<div class="f-chips">' + [["open", "Open"], ["done", "Paid & closed"], ["driver", "Recharge to driver"], ["all", "All"]].map(function (c) {
             return '<button class="chip' + (S.filter === c[0] ? " on" : "") + '" data-f="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>") +
@@ -394,6 +402,8 @@
       el.querySelector(".f-gear").onclick = settings;
       el.querySelector(".f-add").onclick = function () { addFlow(null); };
       el.querySelector(".f-bulk").onclick = function () { S.view = "import"; draw(); };
+      el.querySelector(".f-court").onclick = function () { S.view = "court"; S.open = null; draw(); };
+      el.querySelector(".f-drv").onclick = function () { drivers(); };
       var strip = el.querySelector(".f-strip"); if (strip) strip.onclick = function () { S.view = "import"; draw(); };
       Array.prototype.forEach.call(el.querySelectorAll("[data-stat]"), function (b) { b.onclick = function () { var k = b.getAttribute("data-stat"); S.stat = S.stat === k ? "" : k; S.showAll = false; relist(); }; });
       Array.prototype.forEach.call(el.querySelectorAll("[data-f]"), function (b) { b.onclick = function () { S.filter = b.getAttribute("data-f"); S.showAll = false; relist(); }; });
@@ -459,7 +469,7 @@
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" + (up.lastErr ? '<br><span style="color:#A4281D">' + esc(up.lastErr) + "</span>" : "") : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:#5A6573") + '">' + (i.pdf ? "PDF" : "") + "</span>"; }).join("") + "</div>" : "") +
-        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 47</p>' +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 48</p>' +
         (up.sortAt && !up.busy && !mine.some(function (i) { return i.state !== "ok"; }) ? '<p class="hint" style="margin:10px 0 0">All uploaded ✓ Sorting starts by itself in a few seconds — or tap below.</p>' : "") +
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort " + (up.sortAt ? "now" : "these " + inBatch + " pages") + "</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
@@ -785,7 +795,7 @@
     function driver(f, onJobs) {
       var v = S.vehicles.filter(function (x) { return x.vrm && f.vrm && x.vrm === f.vrm; })[0];
       var ov = overlay(head("Who was driving?") + '<p class="hint" style="margin-top:0">' + esc(f.vrm || "") + (f.offence_date ? " on " + d8(f.offence_date) : "") + (f.offence_time ? " at " + esc(f.offence_time) : "") + '</p><div class="f-sugg"><p class="hint">Checking jobs that day…</p></div>' +
-        '<label>Driver</label><select class="i-drv"><option value="">Not set</option>' + S.team.map(function (t) { return '<option value="' + t.id + '"' + (f.driver_id === t.id ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("") + '<option value="_other">Someone else…</option></select>' +
+        '<label>Driver</label><select class="i-drv"><option value="">Not set</option>' + ((S.drivers || []).length ? '<optgroup label="Driver profiles">' + S.drivers.map(function (d) { return '<option value="p:' + esc(d.id) + '"' + (f.driver_id === "p:" + d.id ? " selected" : "") + ">" + esc(d.name) + "</option>"; }).join("") + '</optgroup><optgroup label="Team">' : "") + S.team.map(function (t) { return '<option value="' + t.id + '"' + (f.driver_id === t.id ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("") + '<option value="_other">Someone else…</option></select>' +
         '<input class="i-oth" placeholder="Name" hidden style="margin-top:8px" value="' + esc(f.driver_id ? "" : f.driver_name || "") + '">' +
         '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Cancel</button><button class="btn primary f-go">Save</button></div>');
       var sel = ov.q(".i-drv"), oth = ov.q(".i-oth");
@@ -793,6 +803,7 @@
       sel.onchange = function () { oth.hidden = sel.value !== "_other"; };
       function sugg(list) {
         var h = "";
+        profileMatches(f).forEach(function (d) { h += '<div class="f-opt" data-id="p:' + esc(d.id) + '" data-n="' + esc(d.name) + '"><span><b>' + esc(d.name) + "</b>Had " + esc(f.vrm) + " that day (driver profile)</span></div>"; });
         if (v && v.driver_name) h += '<div class="f-opt" data-id="' + esc(v.driver_id) + '" data-n="' + esc(v.driver_name) + '"><span><b>' + esc(v.driver_name) + "</b>Usually drives " + esc(v.vrm) + "</span></div>";
         (list || []).forEach(function (x) { if (!v || x.id !== v.driver_id) h += '<div class="f-opt" data-id="' + esc(x.id) + '" data-n="' + esc(x.name) + '"><span><b>' + esc(x.name) + "</b>On " + esc(x.jobs.slice(0, 2).join(", ")) + "</span></div>"; });
         ov.q(".f-sugg").innerHTML = h || '<p class="hint" style="margin:0">No one was booked on a job that day — pick from the list.</p>';
@@ -800,7 +811,7 @@
       }
       if (onJobs) sugg(onJobs); else if (f.offence_date) call({ action: "drivers", date: f.offence_date }).then(function (r) { sugg(r.onJobs); }).catch(function () { sugg([]); }); else sugg([]);
       ov.q(".f-go").onclick = function () {
-        var b = this, id = sel.value, name = id === "_other" ? oth.value.trim() : id ? (S.team.filter(function (t) { return t.id === id; })[0] || {}).name : "";
+        var b = this, id = sel.value, name = id === "_other" ? oth.value.trim() : /^p:/.test(id) ? ((S.drivers || []).filter(function (d) { return "p:" + d.id === id; })[0] || {}).name : id ? (S.team.filter(function (t) { return t.id === id; })[0] || {}).name : "";
         b.disabled = true;
         quickSave(f, { driver_id: id === "_other" ? "" : id, driver_name: name || "" }).then(function () { ov.close(); }).catch(function () { b.disabled = false; });
       };
@@ -875,7 +886,10 @@
       var ov = overlay(head("Fines settings") +
         '<p class="hint" style="margin-top:0">These go on the court forms. The fines are addressed to the company, so the forms are signed by an officer of the company (e.g. a director).</p>' +
         '<div class="f-two"><div>' + f("title", "Title", "Mr") + "</div><div>" + f("first", "First name") + "</div></div>" + f("last", "Last name") + f("position", "Position", "Director") +
-        f("company", "Company name") + f("line1", "Address line 1") + f("line2", "Address line 2") + '<div class="f-two"><div>' + f("town", "Town") + "</div><div>" + f("postcode", "Postcode") + "</div></div>" + f("email", "Email for the court", "you@renowize.co.uk") +
+        f("company", "Company name") + f("line1", "Address line 1") + f("line2", "Address line 2") + '<div class="f-two"><div>' + f("town", "Town") + "</div><div>" + f("postcode", "Postcode") + "</div></div>" + f("email", "Email for the court", "fines@renowize.co.uk") +
+        '<h3 style="margin:20px 0 0">Why the letters were missed</h3><p class="hint" style="margin:4px 0 0">Used for the late (TE14) applications. Keep it factual — it\'s a statement to the court.</p>' +
+        f("prev_address", "Previous address (where the letters went)") + '<div class="f-two"><div><label>Moved on</label><input type="date" data-k="moved_on" value="' + esc(s.moved_on || "") + '"></div><div><label>First got these letters</label><input type="date" data-k="received_on" value="' + esc(s.received_on || "") + '"></div></div>' +
+        '<h3 style="margin:20px 0 0">Email</h3><p class="hint" style="margin:4px 0 0">The app sends from <b>fines@renowize.co.uk</b>' + (S.mail ? "." : " — the mailbox password hasn\'t been saved yet.") + '</p><button class="btn ghost small f-mtest" style="margin-top:8px">Send a test email</button><p class="hint f-mres" style="margin:6px 0 0"></p>' +
         '<h3 style="margin:20px 0 0">Vehicles</h3><p class="hint" style="margin:4px 0 0">Each van and who usually drives it — used to suggest the driver.</p><div class="f-vs"></div>' +
         '<button class="btn ghost small f-vadd" style="margin-top:10px">+ Add vehicle</button>' +
         '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Cancel</button><button class="btn primary f-go">Save</button></div>');
@@ -892,11 +906,16 @@
         });
       }
       vdraw();
+      ov.q(".f-mtest").onclick = function () {
+        var b = this, res = ov.q(".f-mres"); b.disabled = true; res.textContent = "Sending…";
+        call({ action: "email-test" }).then(function () { res.textContent = "Sent ✓ — check the fines@renowize.co.uk inbox."; }).catch(function (e) {
+          res.textContent = /535/.test(e.message) ? "One.com refused the password (535). Check the fines@ mailbox password, then update FINES_SMTP_PASS in Supabase." : e.message; }).then(function () { b.disabled = false; });
+      };
       ov.q(".f-vadd").onclick = function () { vs.push({ vrm: "", label: "", driver_id: "", driver_name: "" }); vdraw(); var all = ov.querySelectorAll(".v-r"); all[all.length - 1].focus(); };
       ov.q(".f-go").onclick = function () {
         var b = this, out = {};
         Array.prototype.forEach.call(ov.querySelectorAll("[data-k]"), function (i) { out[i.getAttribute("data-k")] = i.value.trim(); });
-        out.county = s.county || ""; out.country = s.country || "United Kingdom";
+        out.county = s.county || ""; out.country = s.country || "United Kingdom"; out.reasons = s.reasons || "";
         b.disabled = true; ov.err("");
         Promise.all([call({ action: "settings", settings: out }), call({ action: "vehicles", vehicles: vs })]).then(function (r) {
           S.settings = r[0].settings; S.vehicles = r[1].vehicles; ov.close();
@@ -904,6 +923,152 @@
       };
     }
 
+
+    // ---------- drivers ----------
+    function profileMatches(f) {
+      if (!f.vrm) return [];
+      return (S.drivers || []).filter(function (d) {
+        return (d.vans || []).some(function (v) { return v.vrm === f.vrm && (!f.offence_date || ((!v.from || v.from <= f.offence_date) && (!v.to || v.to >= f.offence_date))); });
+      });
+    }
+    function drivers() {
+      var list = JSON.parse(JSON.stringify(S.drivers || []));
+      var ov = overlay(head("Drivers") + '<div class="f-dl"></div><button class="btn ghost f-dadd" style="margin-top:12px;width:100%">+ Add a driver</button>' +
+        '<div class="f-note" style="margin-top:14px">A fine stays the company\'s with the council (you\'re the registered keeper). Use <b>Recharge to driver</b> on a fine to pass the cost on — for employees, only with their written agreement to deductions.</div>' +
+        '<div class="f-err" hidden></div><div class="f-actions"><button class="btn ghost f-x">Close</button></div>');
+      function owed(d) {
+        var fs = S.fines.filter(function (f) { return f.recharge === "driver" && (f.driver_id === "p:" + d.id || (f.driver_name || "").toLowerCase() === d.name.toLowerCase()); });
+        return { n: fs.length, sum: fs.reduce(function (a, f) { return a + (Number(isOpen(f) ? f.amount_due : f.paid_amount || f.amount_due) || 0); }, 0) };
+      }
+      function ldraw() {
+        ov.q(".f-dl").innerHTML = list.length ? list.map(function (d, i) {
+          var o = owed(d);
+          return '<div class="f-opt" data-i="' + i + '"><span><b>' + esc(d.name) + "</b>" + esc([{ employee: "Employee", subcontractor: "Subcontractor", other: "Other" }[d.type], (d.vans || []).map(function (v) { return v.vrm; }).join(", "), d.agreement ? "agreement signed" : "no agreement yet"].filter(Boolean).join(" · ")) +
+            (o.n ? '<br><span style="color:#9A4A12;font-weight:600">' + o.n + " fine" + (o.n > 1 ? "s" : "") + " to recharge · " + gbp(o.sum) + "</span>" : "") + "</span></div>";
+        }).join("") : '<p class="hint" style="margin:0">No drivers yet. Add each person who drives a company van, with the vans and dates — fines then match to them automatically.</p>';
+        Array.prototype.forEach.call(ov.querySelectorAll(".f-dl .f-opt"), function (o) { o.onclick = function () { edit(Number(o.getAttribute("data-i"))); }; });
+      }
+      function save() { return call({ action: "drivers-save", drivers: list }).then(function (r) { S.drivers = r.drivers; list = JSON.parse(JSON.stringify(r.drivers)); ldraw(); relist(); }); }
+      function edit(i) {
+        var d = i >= 0 ? list[i] : { id: "", name: "", type: "employee", phone: "", email: "", address: "", licence: "", agreement: false, notes: "", vans: [] };
+        var vans = (d.vans || []).slice();
+        var e = overlay(head(i >= 0 ? d.name : "New driver") +
+          '<label>Full name</label><input class="d-n" value="' + esc(d.name) + '">' +
+          '<label>Works as</label><div class="f-seg d-t">' + [["employee", "Employee"], ["subcontractor", "Subcontractor"], ["other", "Other"]].map(function (t) { return '<button class="chip' + (d.type === t[0] ? " on" : "") + '" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+          '<div class="f-two"><div><label>Phone</label><input class="d-p" value="' + esc(d.phone) + '" inputmode="tel"></div><div><label>Email</label><input class="d-e" value="' + esc(d.email) + '" inputmode="email"></div></div>' +
+          '<label>Home address</label><input class="d-a" value="' + esc(d.address) + '"><label>Driving licence number</label><input class="d-l" value="' + esc(d.licence) + '" autocapitalize="characters">' +
+          '<label>Vans and dates</label><div class="d-vs"></div><button class="btn ghost small d-vadd" style="margin-top:8px">+ Add a van</button>' +
+          '<label class="f-opt" style="margin-top:12px"><input type="checkbox" class="d-ag"' + (d.agreement ? " checked" : "") + '><span><b>Driver agreement signed</b>They agreed in writing to pay fines they cause (needed before deducting from wages).</span></label>' +
+          '<label>Notes</label><textarea class="d-no" rows="2">' + esc(d.notes) + "</textarea>" +
+          '<div class="f-err" hidden></div><div class="f-actions">' + (i >= 0 ? '<button class="btn ghost d-del" style="color:#A4281D">Remove</button>' : '<button class="btn ghost f-x">Cancel</button>') + '<button class="btn primary d-go">Save</button></div>');
+        var type = d.type;
+        Array.prototype.forEach.call(e.querySelectorAll(".d-t .chip"), function (c) { c.onclick = function () { type = c.getAttribute("data-t"); Array.prototype.forEach.call(e.querySelectorAll(".d-t .chip"), function (x) { x.classList.toggle("on", x === c); }); }; });
+        function vdraw() {
+          e.q(".d-vs").innerHTML = vans.map(function (v, k) {
+            return '<div class="f-vrow" data-k="' + k + '"><input class="v-r" value="' + esc(v.vrm) + '" placeholder="Reg" autocapitalize="characters" style="max-width:100px"><input type="date" class="v-f" value="' + esc(v.from || "") + '" aria-label="From"><input type="date" class="v-t" value="' + esc(v.to || "") + '" aria-label="To (blank = still has it)"><button class="v-x" aria-label="Remove">×</button></div>';
+          }).join("") + (vans.length ? '<p class="hint" style="margin:4px 0 0">From – to. Leave "to" empty if they still drive it.</p>' : "");
+          Array.prototype.forEach.call(e.querySelectorAll(".d-vs .f-vrow"), function (r) {
+            var k = Number(r.getAttribute("data-k"));
+            r.querySelector(".v-r").oninput = function () { vans[k].vrm = this.value.replace(/\s+/g, "").toUpperCase(); };
+            r.querySelector(".v-f").onchange = function () { vans[k].from = this.value; };
+            r.querySelector(".v-t").onchange = function () { vans[k].to = this.value; };
+            r.querySelector(".v-x").onclick = function () { vans.splice(k, 1); vdraw(); };
+          });
+        }
+        vdraw();
+        e.q(".d-vadd").onclick = function () { vans.push({ vrm: "", from: "", to: "" }); vdraw(); };
+        var del = e.q(".d-del"); if (del) del.onclick = function () { if (!confirm("Remove " + d.name + "?")) return; list.splice(i, 1); save().then(function () { e.close(); }).catch(function (x) { e.err(x.message); }); };
+        e.q(".d-go").onclick = function () {
+          var b = this, n = e.q(".d-n").value.trim();
+          if (!n) { e.err("Add their name."); return; }
+          var out = { id: d.id, name: n, type: type, phone: e.q(".d-p").value.trim(), email: e.q(".d-e").value.trim(), address: e.q(".d-a").value.trim(), licence: e.q(".d-l").value.trim(),
+            agreement: e.q(".d-ag").checked, notes: e.q(".d-no").value.trim(), vans: vans.filter(function (v) { return v.vrm; }) };
+          if (i >= 0) list[i] = out; else list.push(out);
+          b.disabled = true; save().then(function () { e.close(); }).catch(function (x) { e.err(x.message); b.disabled = false; if (i < 0) list.pop(); });
+        };
+      }
+      ov.q(".f-dadd").onclick = function () { edit(-1); };
+      ldraw();
+    }
+
+    // ---------- court: prepare and send the late applications ----------
+    function defaultReason() {
+      var me = S.settings || {};
+      var moved = me.moved_on ? new Date(me.moved_on + "T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : "[month and year]";
+      var got = me.received_on ? d8(me.received_on) : "[date]";
+      return (me.company || "Renowize Ltd") + " moved from " + (me.prev_address || "[previous address]") + " to " + [me.line1, me.town, me.postcode].filter(Boolean).join(", ") + " in " + moved + ". " +
+        "The Notice to Owner and the later letters for this penalty charge were sent to our previous address and did not reach us. " +
+        "We first received them on " + got + ", after the time for responding had passed. We have acted promptly since then and ask for permission to file our witness statement out of time.";
+    }
+    function drawCourt() {
+      var me = S.settings || {};
+      if (!me.reasons) me.reasons = defaultReason();
+      var court = S.fines.filter(function (f) { return isOpen(f) && /order|warrant|enforce/.test(f.stage || ""); });
+      var sent = function (f) { return (f.forms || []).filter(function (x) { return x.sent_to; })[0]; };
+      var te13 = court.filter(function (f) { return tecForm(f) === "TE13"; }), pe3 = court.filter(function (f) { return tecForm(f) === "PE3"; }), other = court.filter(function (f) { return !tecForm(f); });
+      var ready = te13.filter(function (f) { return !sent(f); });
+      var miss = [];
+      if (!me.first || !me.last) miss.push("your full name"); if (!me.line1 || !me.postcode) miss.push("the company address"); if (!me.prev_address) miss.push("the previous address"); if (!me.received_on) miss.push("when you got the letters");
+      if (!S.mail) miss.push("the email password (FINES_SMTP_PASS)");
+      if (!S.pick) S.pick = {};
+      function row(f, can) {
+        var s = sent(f);
+        return '<label class="f-crow' + (s ? " done" : "") + '">' + (can && !s ? '<input type="checkbox" class="c-pick" data-id="' + f.id + '"' + (S.pick[f.id] !== false ? " checked" : "") + ">" : '<span class="c-sp"></span>') +
+          '<span class="c-main"><b>' + esc(f.pcn_missing ? "Ref " + (f.agent_ref || f.pcn) : f.pcn) + "</b> · " + esc(f.issuer || f.agent || "") + "<br>" + plate(f.vrm) + ' <span class="pill f-stage ' + stageCls(f) + '">' + esc(stageName(f.stage)) + "</span>" +
+          (s ? ' <span class="pill f-due green">Sent ' + esc(d8(String(s.at).slice(0, 10))) + "</span>" : "") + '</span><span class="c-amt">' + gbp(f.amount_due) + "</span>" +
+          '<button class="btn ghost small c-dl" data-id="' + f.id + '" data-f="' + (tecForm(f) || "") + '">PDFs</button></label>';
+      }
+      el.innerHTML = '<button class="back f-back">← Fines</button><div class="f-top"><div class="f-tt"><h2>Court forms</h2><p class="f-sub">Late applications to the Traffic Enforcement Centre for fines at court or bailiff stage</p></div></div>' +
+        '<div class="card f-steps"><b>How this works</b><ol><li>Check the reason below (it goes on every TE14).</li><li>Tick the fines it\'s true for.</li><li>Confirm and send — each fine gets its own email to <b>tec@justice.gov.uk</b> with TE14 + TE13 attached, signed with your typed name. A copy lands in fines@.</li><li>The TEC puts enforcement on hold while it decides; if it agrees, the council has to start again from a new Notice to Owner, without the extra charges.</li></ol></div>' +
+        (miss.length ? '<div class="f-note warn">Before sending, add ' + miss.join(", ") + ' in <a href="#" class="c-set">Settings</a>.</div>' : "") +
+        '<div class="card"><h3>Reason it\'s late (TE14)</h3><textarea class="c-why" rows="6">' + esc(me.reasons) + '</textarea><div class="f-btnrow"><button class="btn ghost small c-reset">Reset to the standard wording</button><button class="btn ghost small c-save">Save wording</button></div>' +
+        '<p class="hint" style="margin:8px 0 0">Ground on the TE13: <b>A — we did not receive the Notice to Owner</b>. Only send it for fines where that\'s true.</p></div>' +
+        '<div class="card"><h3>Can be emailed now (TE13 + TE14) · ' + te13.length + "</h3>" + (te13.length ? te13.map(function (f) { return row(f, true); }).join("") : '<p class="hint" style="margin:0">None.</p>') + "</div>" +
+        (pe3.length ? '<div class="card"><h3>Need swearing first (PE3 + TE14) · ' + pe3.length + '</h3><p class="hint" style="margin:0 0 6px">London moving traffic, congestion, ULEZ and tunnel fines. Print the PDFs, sign the PE3 in front of a solicitor or a court officer, then email the scan to tec@justice.gov.uk.</p>' + pe3.map(function (f) { return row(f, false); }).join("") + "</div>" : "") +
+        (other.length ? '<div class="card"><h3>Not a Traffic Enforcement Centre fine · ' + other.length + "</h3>" + other.map(function (f) { return row(f, false); }).join("") + "</div>" : "") +
+        '<div class="card c-send"><label class="f-opt"><input type="checkbox" class="c-ok"><span><b>I confirm the statements are true for every ticked fine</b>and I\'m authorised to sign them for ' + esc(me.company || "Renowize Ltd") + ".</span></label>" +
+        '<button class="btn primary c-go" style="width:100%;margin-top:10px"' + (miss.length || !ready.length ? " disabled" : "") + ">Send to the Traffic Enforcement Centre</button><p class=\"hint c-res\" style=\"margin:8px 0 0\"></p></div>";
+      el.querySelector(".f-back").onclick = function () { S.view = "list"; draw(); };
+      var cs = el.querySelector(".c-set"); if (cs) cs.onclick = function (e) { e.preventDefault(); settings(); };
+      var why = el.querySelector(".c-why");
+      el.querySelector(".c-reset").onclick = function () { why.value = defaultReason(); };
+      function saveWhy() { var s2 = Object.assign({}, S.settings, { reasons: why.value.trim() }); return call({ action: "settings", settings: s2 }).then(function (r) { S.settings = r.settings; }); }
+      el.querySelector(".c-save").onclick = function () { var b = this; b.disabled = true; saveWhy().then(function () { b.textContent = "Saved ✓"; }).catch(function (e) { alert(e.message); }).then(function () { b.disabled = false; }); };
+      Array.prototype.forEach.call(el.querySelectorAll(".c-pick"), function (c) { c.onchange = function () { S.pick[c.getAttribute("data-id")] = c.checked; }; });
+      Array.prototype.forEach.call(el.querySelectorAll(".c-dl"), function (b) {
+        b.onclick = function (e) {
+          e.preventDefault(); var f = byId(b.getAttribute("data-id")), main = b.getAttribute("data-f"); if (!main) { alert("No court form for this type of fine."); return; }
+          b.disabled = true; b.textContent = "…";
+          call({ action: "form", id: f.id, form: main, options: { ground: "A" } }).then(function (r) { savePdf(r.pdf, r.filename); return call({ action: "form", id: f.id, form: "TE14", options: { reasons: why.value.trim() } }); })
+            .then(function (r) { savePdf(r.pdf, r.filename); }).catch(function (x) { alert(x.message); }).then(function () { b.disabled = false; b.textContent = "PDFs"; });
+        };
+      });
+      el.querySelector(".c-go").onclick = function () {
+        var b = this, res = el.querySelector(".c-res");
+        var ids = ready.filter(function (f) { return S.pick[f.id] !== false; }).map(function (f) { return f.id; });
+        if (!ids.length) { res.textContent = "Tick at least one fine."; return; }
+        if (!el.querySelector(".c-ok").checked) { res.textContent = "Tick the confirmation first."; return; }
+        if (why.value.trim().length < 80 || /\[/.test(why.value)) { res.textContent = "Finish the reason — fill in the parts in [brackets]."; return; }
+        if (!confirm("Send " + ids.length + " application" + (ids.length > 1 ? "s" : "") + " to the Traffic Enforcement Centre now?")) return;
+        b.disabled = true;
+        var done = [], bad = [], chunks = [];
+        for (var i = 0; i < ids.length; i += 4) chunks.push(ids.slice(i, i + 4));
+        saveWhy().then(function () {
+          return chunks.reduce(function (pr, ch) {
+            return pr.then(function () {
+              res.textContent = "Sending… " + done.length + " of " + ids.length;
+              return call({ action: "court-send", ids: ch, confirm: true, reason: why.value.trim() }).then(function (r) {
+                r.results.forEach(function (x) { (x.ok ? done : bad).push(x); });
+              });
+            });
+          }, Promise.resolve());
+        }).then(function () { return call({ action: "list" }); }).then(function (r) {
+          S.fines = r.fines || S.fines; drawCourt();
+          var msg = done.length + " sent." + (bad.length ? " " + bad.length + " not sent: " + bad.map(function (x) { return (x.pcn || "") + " (" + x.error + ")"; }).join("; ") : "");
+          var r2 = el.querySelector(".c-res"); if (r2) r2.textContent = msg;
+        }).catch(function (e) { res.textContent = e.message; b.disabled = false; });
+      };
+    }
     load();
   }
 
