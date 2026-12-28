@@ -161,11 +161,13 @@
   var heicLib = null;
   function heicToJpeg(file) {
     if (!heicLib) heicLib = new Promise(function (ok, bad) {
-      var sc = document.createElement("script"); sc.src = "heic2any.min.js";
-      sc.onload = function () { ok(window.heic2any); }; sc.onerror = function () { heicLib = null; bad(new Error("Couldn't load the iPhone photo converter — check your connection.")); };
+      var sc = document.createElement("script"); sc.src = "heic-to.min.js";
+      sc.onload = function () { window.HeicTo ? ok(window.HeicTo) : bad(new Error("The iPhone photo converter didn't load.")); };
+      sc.onerror = function () { heicLib = null; bad(new Error("Couldn't load the iPhone photo converter — check your connection.")); };
       document.head.appendChild(sc);
     });
-    return heicLib.then(function (h) { return h({ blob: file, toType: "image/jpeg", quality: 0.85 }); }).then(function (r) { return Array.isArray(r) ? r[0] : r; });
+    return heicLib.then(function (H) { return H({ blob: file, type: "image/jpeg", quality: 0.85 }); })
+      .catch(function (e) { throw new Error("Couldn't convert that iPhone photo (" + ((e && e.message) || e) + ")."); });
   }
   // shrink phone photos before sending (keeps them readable, well under upload limits)
   function readFiles(files) {
@@ -457,7 +459,7 @@
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" + (up.lastErr ? '<br><span style="color:#A4281D">' + esc(up.lastErr) + "</span>" : "") : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:#5A6573") + '">' + (i.pdf ? "PDF" : "") + "</span>"; }).join("") + "</div>" : "") +
-        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 46</p>' +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 47</p>' +
         (up.sortAt && !up.busy && !mine.some(function (i) { return i.state !== "ok"; }) ? '<p class="hint" style="margin:10px 0 0">All uploaded ✓ Sorting starts by itself in a few seconds — or tap below.</p>' : "") +
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort " + (up.sortAt ? "now" : "these " + inBatch + " pages") + "</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
