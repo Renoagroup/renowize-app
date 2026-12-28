@@ -202,7 +202,35 @@
   // listing HEIC lets iPhones hand over the original photos straight away instead of converting each one to JPEG first
   // (with dozens selected that conversion makes the picker's tick look frozen); the app shrinks and converts them itself
   var IMG_TYPES = "image/heic,image/heif,image/jpeg,image/png,image/webp";
-  function pickers() { if (!PICK_CAM) { PICK_CAM = picker("image/*", false, true); PICK_GALLERY = picker(IMG_TYPES, true, false); } }
+  var PICK_PDF;
+  function pickers() { if (!PICK_CAM) { PICK_CAM = picker("image/*", false, true); PICK_GALLERY = picker(IMG_TYPES, true, false); PICK_PDF = picker("application/pdf", true, false); } }
+  // split scanned PDFs into single pages (pdf-lib is loaded only when needed)
+  var pdfLib = null;
+  function loadPdfLib() {
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (pdfLib) return pdfLib;
+    pdfLib = new Promise(function (ok, bad) {
+      var sc = document.createElement("script"); sc.src = "pdf-lib.min.js";
+      sc.onload = function () { ok(window.PDFLib); }; sc.onerror = function () { pdfLib = null; bad(new Error("Couldn't load the PDF tools — check your connection.")); };
+      document.head.appendChild(sc);
+    });
+    return pdfLib;
+  }
+  function splitPdf(file) {
+    return Promise.all([loadPdfLib(), file.arrayBuffer()]).then(function (r) {
+      var L = r[0];
+      return L.PDFDocument.load(r[1], { ignoreEncryption: true }).then(function (src) {
+        var n = src.getPageCount(), out = [], i = 0;
+        function next() {
+          if (i >= n) return out;
+          return L.PDFDocument.create().then(function (one) {
+            return one.copyPages(src, [i]).then(function (pg) { one.addPage(pg[0]); return one.saveAsBase64(); });
+          }).then(function (b64) { out.push("data:application/pdf;base64," + b64); i++; return next(); });
+        }
+        return next();
+      });
+    });
+  }
 
   function mount(el) {
     var uid = el.getAttribute("data-uid");
@@ -297,7 +325,13 @@
     var up = UP;
     up.redraw = function () { if (document.body.contains(el) && S.view === "import") drawImport(); };
     up.refresh = function () { if (document.body.contains(el)) refreshImport(); };
-    up.onFiles = function (files) { S.view = "import"; S.open = null; queueFiles(files); };
+    up.onFiles = function (files) {
+      S.view = "import"; S.open = null;
+      var pdfs = files.filter(function (f) { return f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""); });
+      var imgs = files.filter(function (f) { return pdfs.indexOf(f) < 0; });
+      if (imgs.length) queueFiles(imgs);
+      if (pdfs.length) queuePdfs(pdfs);
+    };
     up.pump = function () { pump(); };
     up.isOnImport = function () { return document.body.contains(el) && S.view === "import"; };
     up.showImport = function () { if (!document.body.contains(el)) return false; S.view = "import"; S.open = null; draw(); return true; };
@@ -337,11 +371,12 @@
         '<div class="card"><h3>' + (inBatch ? "This batch: " + inBatch + " page" + (inBatch === 1 ? "" : "s") : "Add pages") + '</h3>' +
         '<p class="hint" style="margin:4px 0 0">Photograph the pages in <b>any order</b>, including the backs of pages that have writing on them. Wiz works out which pages belong to which letter and fine. About 100 pages per batch, then tap <b>Sort these</b>. It sorts in the background, so you can close the app.</p>' +
         '<div class="f-imp" style="margin-top:12px"><button class="btn primary f-cam">Take photo</button><button class="btn ghost f-pick">Choose photos</button></div>' +
-        (up.preparing ? '<p class="hint" style="margin:10px 0 0">Getting ' + up.preparing + " photos ready…</p>" : "") +
+        '<button class="btn ghost f-pdf" style="width:100%;margin-top:8px">Upload scanned PDF</button>' +
+        (up.preparing ? '<p class="hint" style="margin:10px 0 0">Splitting ' + up.preparing + " PDF" + (up.preparing > 1 ? "s" : "") + " into pages…</p>" : "") +
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
-          '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "") + '"></span>'; }).join("") + "</div>" : "") +
-        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 39</p>' +
+          '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:#5A6573") + '">' + (i.pdf ? "PDF" : "") + "</span>"; }).join("") + "</div>" : "") +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 40</p>' +
         (up.sortAt && !up.busy && !mine.some(function (i) { return i.state !== "ok"; }) ? '<p class="hint" style="margin:10px 0 0">All uploaded ✓ Sorting starts by itself in a few seconds — or tap below.</p>' : "") +
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort " + (up.sortAt ? "now" : "these " + inBatch + " pages") + "</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
@@ -355,7 +390,7 @@
           var fines = (d.fine_ids || []).map(byId).filter(Boolean);
           return '<div class="f-rev" data-doc="' + d.id + '"><div style="font-weight:600;color:#1E3A5C">' + esc(d.sender || "Unknown sender") + (d.letter_date ? " · " + d8(d.letter_date) : "") + "</div>" +
             (d.summary ? '<div class="hint" style="margin:2px 0 0">' + esc(d.summary) + "</div>" : "") + '<div class="why">' + esc(d.review_reason || "") + "</div>" +
-            '<div class="pics">' + (d.urls || []).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="background-image:url(\'' + esc(u) + '\')"></a>'; }).join("") + "</div>" +
+            '<div class="pics">' + (d.urls || []).map(function (u) { var pdf = /\.pdf(\?|$)/i.test(u); return '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="' + (pdf ? "display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:#5A6573;text-decoration:none" : "background-image:url(\'" + esc(u) + "\')") + '">' + (pdf ? "PDF" : "") + "</a>"; }).join("") + "</div>" +
             '<div class="btns">' + fines.map(function (f) { return '<button class="btn ghost small" data-openf="' + f.id + '">Open ' + esc(f.pcn_missing ? "ref " + (f.agent_ref || f.pcn) : f.pcn) + "</button>"; }).join("") +
             '<button class="btn ghost small" data-assign="1">File under a fine…</button>' + (fines.length ? '<button class="btn primary small" data-ok="1">Looks right</button>' : '<button class="btn ghost small" data-ign="1">Not a fine</button>') + "</div></div>";
         }).join("") + (r.review.length > 8 && !S.revAll ? '<button class="f-more f-revall">See all ' + r.review.length + "</button>" : "") + "</div>" : "");
@@ -363,6 +398,7 @@
       pickers();
       el.querySelector(".f-cam").onclick = function () { PICK_CAM.click(); };
       el.querySelector(".f-pick").onclick = function () { PICK_GALLERY.click(); };
+      el.querySelector(".f-pdf").onclick = function () { PICK_PDF.click(); };
       var ra = el.querySelector(".f-revall"); if (ra) ra.onclick = function () { S.revAll = true; drawImport(); };
       var rt = el.querySelector(".f-retry"); if (rt) rt.onclick = function (e) { e.preventDefault(); up.items.forEach(function (i) { if (i.state === "bad") i.state = "wait"; }); pump(); drawImport(); };
       var cl = el.querySelector(".f-close"); if (cl) cl.onclick = function () {
@@ -397,6 +433,16 @@
       }, 15000);
       if (up.redraw) up.redraw();
     }
+    function queuePdfs(list) {
+      clearTimeout(up.sortTimer); up.sortAt = 0;
+      up.preparing = (up.preparing || 0) + list.length; if (up.redraw) up.redraw();
+      list.reduce(function (p, f) {
+        return p.then(function () { return splitPdf(f); }).then(function (pages) {
+          pages.forEach(function (d) { up.items.push({ data: d, state: "wait", thumb: "", pdf: true }); });
+          up.preparing--; pump(); if (up.redraw) up.redraw();
+        }).catch(function (e) { up.preparing--; alert((f.name || "That PDF") + ": " + (e.message || "couldn't be opened")); if (up.redraw) up.redraw(); });
+      }, Promise.resolve());
+    }
     function queueFiles(list) {
       clearTimeout(up.sortTimer); up.sortAt = 0;
       Array.prototype.slice.call(list).forEach(function (file) { up.items.push({ file: file, state: "wait", thumb: "" }); });
@@ -411,10 +457,10 @@
         if (!it) break;
         it.state = "go"; up.busy++;
         (function (it) {
-          readFiles([it.file]).then(function (arr) {
+          (it.data ? Promise.resolve([it.data]) : readFiles([it.file])).then(function (arr) {
             if (/^data:image/.test(arr[0])) thumbOf(arr[0], function (t) { it.thumb = t; });
             return call({ action: "import-page", batchId: up.batchId, image: arr[0] }).then(function (r) { if (!up.batchId) setBatch(r.batchId); });
-          }).then(function () { it.state = "ok"; it.file = null; up.lastOk = Date.now(); }, function () {
+          }).then(function () { it.state = "ok"; it.file = null; it.data = null; up.lastOk = Date.now(); }, function () {
             it.tries = (it.tries || 0) + 1;
             if (it.tries < 4) { it.state = "retry"; setTimeout(function () { if (it.state === "retry") { it.state = "wait"; pump(); } }, 2500 * it.tries); }
             else it.state = "bad";
