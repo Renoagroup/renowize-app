@@ -77,7 +77,7 @@
     ".rz-fines .f-bar{height:8px;border-radius:99px;background:#E7EDF4;overflow:hidden;margin:10px 0 4px}.rz-fines .f-bar i{display:block;height:100%;background:var(--rz-navy,#1E3A5C);border-radius:99px;transition:width .4s}" +
     ".rz-fines .f-up{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:10px}" +
     ".rz-fines .f-up span{aspect-ratio:3/4;border-radius:6px;background:#EEF0F2 center/cover no-repeat;position:relative}" +
-    ".rz-fines .f-up span.wait,.rz-fines .f-up span.go{opacity:.45}.rz-fines .f-up span.bad{outline:2px solid #B3261E}.rz-fines .f-up span.ok:after{content:'\\2713';position:absolute;right:2px;bottom:1px;font-size:.6rem;color:#fff;background:#1F6B3A;border-radius:50%;width:13px;height:13px;text-align:center;line-height:13px}" +
+    ".rz-fines .f-up span.wait,.rz-fines .f-up span.go,.rz-fines .f-up span.retry{opacity:.45}.rz-fines .f-up span.bad{outline:2px solid #B3261E}.rz-fines .f-up span.ok:after{content:'\\2713';position:absolute;right:2px;bottom:1px;font-size:.6rem;color:#fff;background:#1F6B3A;border-radius:50%;width:13px;height:13px;text-align:center;line-height:13px}" +
     ".rz-fines .f-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rz-fines .f-sum div{background:var(--rz-ground,#F7F5F0);border:1px solid var(--rz-line2,#E8E3D9);border-radius:14px;padding:10px 6px;text-align:center;font-size:.74rem;color:var(--rz-muted,#5A6573)}.rz-fines .f-sum b{display:block;font:700 1.2rem 'Archivo',sans-serif;color:var(--rz-navy,#1E3A5C)}" +
     ".rz-fines .f-rev{padding:12px 0;border-top:1px solid var(--rz-line2,#E8E3D9)}.rz-fines .f-rev:first-of-type{border-top:0}.rz-fines .f-rev .why{font-size:.8rem;color:#96700F;margin-top:4px}" +
     ".rz-fines .f-rev .pics{display:flex;gap:6px;margin-top:8px}.rz-fines .f-rev .pics a{width:54px;height:70px;border-radius:8px;background:#EEF0F2 center/cover no-repeat;display:block}" +
@@ -124,10 +124,10 @@
           if (file.type === "application/pdf") { if (file.size > 8e6) return bad(new Error("That PDF is too big — under 8 MB please.")); return ok(src); }
           var img = new Image();
           img.onload = function () {
-            var max = 2000, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+            var max = 1700, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
             var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            ok(c.toDataURL("image/jpeg", 0.82));
+            ok(c.toDataURL("image/jpeg", 0.78));
           };
           img.onerror = function () { bad(new Error("Couldn't read that photo — try JPG or PNG.")); };
           img.src = src;
@@ -173,6 +173,32 @@
     return inp;
   }
   var PICK_CAM, PICK_GALLERY;
+  var pillEl = null;
+  function updatePill() {
+    var items = UP.items, left = items.filter(function (i) { return i.state !== "ok"; }).length, ok = items.length - left;
+    var onImport = UP.isOnImport && UP.isOnImport();
+    var show = items.length && !onImport && (left || UP.sorting);
+    if (!show) { if (pillEl) pillEl.style.display = "none"; return; }
+    if (!pillEl) {
+      pillEl = document.createElement("button");
+      pillEl.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:65;" +
+        "display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 16px;border:0;border-radius:999px;background:#1E3A5C;color:#fff;" +
+        "font:600 .85rem 'Instrument Sans',system-ui,sans-serif;box-shadow:0 8px 24px rgba(20,40,62,.3);cursor:pointer;white-space:nowrap";
+      pillEl.onclick = function () { UP.wantImport = true; if (UP.showImport && UP.showImport()) return; if (window.__rzGo) window.__rzGo("fines"); };
+      document.body.appendChild(pillEl);
+    }
+    pillEl.style.display = "flex";
+    var bad = items.filter(function (i) { return i.state === "bad"; }).length;
+    pillEl.innerHTML = '<span style="width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:fSpin 1s linear infinite"></span>' +
+      (left ? "Uploading fines " + ok + " of " + items.length + (bad ? " · retrying " + bad : "") : "Sorting your fines…");
+  }
+  UP.updatePill = updatePill;
+  // the phone pauses web apps in the background; pick the uploads straight back up when the app is opened again
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible") return;
+    UP.items.forEach(function (i) { if (i.state === "retry") i.state = "wait"; });
+    if (UP.pump) UP.pump();
+  });
   // listing HEIC lets iPhones hand over the original photos straight away instead of converting each one to JPEG first
   // (with dozens selected that conversion makes the picker's tick look frozen); the app shrinks and converts them itself
   var IMG_TYPES = "image/heic,image/heif,image/jpeg,image/png,image/webp";
@@ -191,7 +217,8 @@
       });
     }
     function load() {
-      if (up.items.some(function (i) { return i.state !== "ok"; })) S.view = "import";
+      if (up.items.some(function (i) { return i.state !== "ok"; }) || up.wantImport) S.view = "import";
+      up.wantImport = false;
       el.innerHTML = '<div class="f-top"><h2>Fines</h2></div><p class="hint">Loading…</p>';
       call({ action: "list" }).then(function (r) {
         S.fines = r.fines || []; S.kinds = r.kinds || {}; S.grounds = r.grounds || {}; S.settings = r.settings || {};
@@ -211,7 +238,7 @@
       });
     }
     function byId(id) { return S.fines.filter(function (f) { return f.id === id; })[0]; }
-    function draw() { if (S.view === "import") drawImport(); else if (S.open && byId(S.open)) drawFine(byId(S.open)); else { S.open = null; drawList(); } window.scrollTo(0, 0); }
+    function draw() { setTimeout(updatePill, 0); if (S.view === "import") drawImport(); else if (S.open && byId(S.open)) drawFine(byId(S.open)); else { S.open = null; drawList(); } window.scrollTo(0, 0); }
 
     // ---------- list ----------
     function drawList() {
@@ -271,13 +298,16 @@
     up.redraw = function () { if (document.body.contains(el) && S.view === "import") drawImport(); };
     up.refresh = function () { if (document.body.contains(el)) refreshImport(); };
     up.onFiles = function (files) { S.view = "import"; S.open = null; queueFiles(files); };
+    up.pump = function () { pump(); };
+    up.isOnImport = function () { return document.body.contains(el) && S.view === "import"; };
+    up.showImport = function () { if (!document.body.contains(el)) return false; S.view = "import"; S.open = null; draw(); return true; };
     function setBatch(id) { up.batchId = id; try { if (id) localStorage.setItem(BKEY, id); else localStorage.removeItem(BKEY); } catch (e) {} }
     function refreshImport() {
       return call({ action: "import-status" }).then(function (r) {
         S.imp = r;
         var open = (r.batches || []).filter(function (b) { return !b.closed; })[0];
         if (!up.batchId && open) setBatch(open.id);
-        if (up.batchId && !up.busy && !(r.batches || []).some(function (b) { return b.id === up.batchId && !b.closed; })) setBatch(null);
+        if (up.batchId && !up.busy && !up.items.length && !(r.batches || []).some(function (b) { return b.id === up.batchId && !b.closed; })) setBatch(null);
         var busy = (r.batches || []).some(function (b) { return b.closed && b.status !== "sorted" && b.status !== "error"; });
         if (up.wasBusy && !busy) reloadFines();
         up.wasBusy = busy;
@@ -309,10 +339,11 @@
         '<div class="f-imp" style="margin-top:12px"><button class="btn primary f-cam">Take photo</button><button class="btn ghost f-pick">Choose photos</button></div>' +
         (up.preparing ? '<p class="hint" style="margin:10px 0 0">Getting ' + up.preparing + " photos ready…</p>" : "") +
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
-          (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
+          (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "") + '"></span>'; }).join("") + "</div>" : "") +
-        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 38</p>' +
-        (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort these " + inBatch + " pages</button>" : "") + "</div>" +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 39</p>' +
+        (up.sortAt && !up.busy && !mine.some(function (i) { return i.state !== "ok"; }) ? '<p class="hint" style="margin:10px 0 0">All uploaded ✓ Sorting starts by itself in a few seconds — or tap below.</p>' : "") +
+        (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort " + (up.sortAt ? "now" : "these " + inBatch + " pages") + "</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
           var c = b.counts || {}, s = b.summary || {}, read = (c.done || 0) + (c.failed || 0);
           if (b.status === "sorted") return '<div class="card"><h3>Sorted · ' + esc(dt(b.sorted_at || b.created_at)) + '</h3><p class="hint" style="margin:2px 0 0">' + (s.pages || c.total || 0) + " pages → " + (s.letters || 0) + " letters" + (s.multi ? " (" + s.multi + " covering several fines)" : "") + "</p>" +
@@ -336,7 +367,7 @@
       var rt = el.querySelector(".f-retry"); if (rt) rt.onclick = function (e) { e.preventDefault(); up.items.forEach(function (i) { if (i.state === "bad") i.state = "wait"; }); pump(); drawImport(); };
       var cl = el.querySelector(".f-close"); if (cl) cl.onclick = function () {
         if (up.items.some(function (i) { return i.state !== "ok"; })) { alert("Some pages haven't uploaded yet — wait for them, or retry the failed ones."); return; }
-        cl.disabled = true; cl.textContent = "Starting…";
+        cl.disabled = true; cl.textContent = "Starting…"; clearTimeout(up.sortTimer); up.sortAt = 0;
         call({ action: "import-close", batchId: up.batchId }).then(function () { setBatch(null); up.items = []; up.wasBusy = true; return refreshImport(); }).catch(function (e) { alert(e.message); cl.disabled = false; });
       };
       Array.prototype.forEach.call(el.querySelectorAll(".f-rev"), function (row) {
@@ -350,13 +381,31 @@
         };
       });
     }
+    // once everything has uploaded and nothing new is added for 15 seconds, sort the batch automatically
+    function scheduleSort() {
+      clearTimeout(up.sortTimer);
+      if (!up.batchId || up.busy || up.items.some(function (i) { return i.state !== "ok"; }) || !up.items.length) return;
+      up.sortAt = Date.now() + 15000;
+      up.sortTimer = setTimeout(function () {
+        if (up.busy || up.items.some(function (i) { return i.state !== "ok"; }) || !up.batchId) return;
+        var id = up.batchId; up.sorting = true; updatePill();
+        call({ action: "import-close", batchId: id }).then(function () {
+          if (up.batchId === id) setBatch(null);
+          up.items = []; up.sorting = false; up.wasBusy = true; updatePill();
+          if (up.refresh) up.refresh();
+        }).catch(function () { up.sorting = false; updatePill(); });
+      }, 15000);
+      if (up.redraw) up.redraw();
+    }
     function queueFiles(list) {
+      clearTimeout(up.sortTimer); up.sortAt = 0;
       Array.prototype.slice.call(list).forEach(function (file) { up.items.push({ file: file, state: "wait", thumb: "" }); });
       pump(); drawImport();
     }
     // uploads 3 pages at a time; the first page of a new batch goes alone so every page lands in the same batch
     function pump() {
-      while (up.busy < 3) {
+      updatePill();
+      while (up.busy < 4) {
         if (!up.batchId && up.busy > 0) break;
         var it = up.items.filter(function (i) { return i.state === "wait"; })[0];
         if (!it) break;
@@ -365,8 +414,11 @@
           readFiles([it.file]).then(function (arr) {
             if (/^data:image/.test(arr[0])) thumbOf(arr[0], function (t) { it.thumb = t; });
             return call({ action: "import-page", batchId: up.batchId, image: arr[0] }).then(function (r) { if (!up.batchId) setBatch(r.batchId); });
-          }).then(function () { it.state = "ok"; it.file = null; }, function () { it.state = "bad"; })
-            .then(function () { up.busy--; pump(); if (up.redraw) up.redraw(); if (!up.busy && up.refresh) up.refresh(); });
+          }).then(function () { it.state = "ok"; it.file = null; up.lastOk = Date.now(); }, function () {
+            it.tries = (it.tries || 0) + 1;
+            if (it.tries < 4) { it.state = "retry"; setTimeout(function () { if (it.state === "retry") { it.state = "wait"; pump(); } }, 2500 * it.tries); }
+            else it.state = "bad";
+          }).then(function () { up.busy--; pump(); if (up.redraw) up.redraw(); updatePill(); if (!up.busy) { scheduleSort(); if (up.refresh) up.refresh(); } });
         })(it);
       }
     }
