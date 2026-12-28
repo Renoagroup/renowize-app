@@ -311,6 +311,7 @@
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
           (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "") + '"></span>'; }).join("") + "</div>" : "") +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 38</p>' +
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort these " + inBatch + " pages</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
           var c = b.counts || {}, s = b.summary || {}, read = (c.done || 0) + (c.failed || 0);
