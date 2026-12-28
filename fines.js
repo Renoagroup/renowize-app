@@ -157,6 +157,16 @@
     if (n <= 7) return { cls: "amber", text: "Due in " + n + " day" + (n === 1 ? "" : "s"), n: n };
     return { cls: "", text: "Due " + d8(f.next_deadline), n: n };
   }
+  function isHeic(file) { return /hei[cf]/i.test(file.type || "") || /\.hei[cf]$/i.test(file.name || ""); }
+  var heicLib = null;
+  function heicToJpeg(file) {
+    if (!heicLib) heicLib = new Promise(function (ok, bad) {
+      var sc = document.createElement("script"); sc.src = "heic2any.min.js";
+      sc.onload = function () { ok(window.heic2any); }; sc.onerror = function () { heicLib = null; bad(new Error("Couldn't load the iPhone photo converter — check your connection.")); };
+      document.head.appendChild(sc);
+    });
+    return heicLib.then(function (h) { return h({ blob: file, toType: "image/jpeg", quality: 0.85 }); }).then(function (r) { return Array.isArray(r) ? r[0] : r; });
+  }
   // shrink phone photos before sending (keeps them readable, well under upload limits)
   function readFiles(files) {
     return Promise.all(Array.prototype.slice.call(files, 0, 4).map(function (file) {
@@ -167,13 +177,23 @@
           var src = String(fr.result);
           if (file.type === "application/pdf") { if (file.size > 8e6) return bad(new Error("That PDF is too big — under 8 MB please.")); return ok(src); }
           var img = new Image();
-          img.onload = function () {
-            var max = 1700, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+          img.onload = function (ev, other) {
+            var im = other || img;
+            var max = 1700, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
             var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
-            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
             ok(c.toDataURL("image/jpeg", 0.78));
           };
-          img.onerror = function () { bad(new Error("Couldn't read that photo — try JPG or PNG.")); };
+          img.onerror = function () {
+            // iPhone photos copied to a computer are HEIC, which Chrome/Edge/Firefox can't open: convert them here first
+            if (!isHeic(file)) return bad(new Error("Couldn't read that photo — try JPG or PNG."));
+            heicToJpeg(file).then(function (blob) {
+              var u = URL.createObjectURL(blob), i2 = new Image();
+              i2.onload = function () { URL.revokeObjectURL(u); img.onload.call(i2, null, i2); };
+              i2.onerror = function () { URL.revokeObjectURL(u); bad(new Error("Couldn't convert that iPhone (HEIC) photo.")); };
+              i2.src = u;
+            }, function (e) { bad(e); });
+          };
           img.src = src;
         };
         fr.readAsDataURL(file);
@@ -435,9 +455,9 @@
         '<button class="btn ghost f-pdf" style="width:100%;margin-top:8px">Upload scanned PDF</button>' +
         (up.preparing ? '<p class="hint" style="margin:10px 0 0">Opening ' + up.preparing + " PDF" + (up.preparing > 1 ? "s" : "") + "…</p>" : "") +
         (mine.length ? '<div class="f-bar"><i style="width:' + Math.round(okN / mine.length * 100) + '%"></i></div><p class="hint" style="margin:0">' +
-          (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" : "") + "</p>" +
+          (up.busy ? "Uploading… " : "") + okN + " of " + mine.length + " uploaded · you can use the rest of the app meanwhile" + (bad ? ' · <a href="#" class="f-retry">' + bad + " failed — retry</a>" + (up.lastErr ? '<br><span style="color:#A4281D">' + esc(up.lastErr) + "</span>" : "") : "") + "</p>" +
           '<div class="f-up">' + mine.slice(-60).map(function (i) { return '<span class="' + i.state + '" style="' + (i.thumb ? "background-image:url(" + i.thumb + ")" : "display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:#5A6573") + '">' + (i.pdf ? "PDF" : "") + "</span>"; }).join("") + "</div>" : "") +
-        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 45</p>' +
+        '<p class="hint" style="margin:10px 0 0;font-size:.7rem">Version 46</p>' +
         (up.sortAt && !up.busy && !mine.some(function (i) { return i.state !== "ok"; }) ? '<p class="hint" style="margin:10px 0 0">All uploaded ✓ Sorting starts by itself in a few seconds — or tap below.</p>' : "") +
         (inBatch ? '<button class="btn primary f-close" style="width:100%;margin-top:14px"' + (up.busy ? " disabled" : "") + ">Sort " + (up.sortAt ? "now" : "these " + inBatch + " pages") + "</button>" : "") + "</div>" +
         (r.batches || []).filter(function (b) { return b.closed; }).slice(0, 6).map(function (b) {
@@ -527,8 +547,8 @@
           }).then(function () {
             it.state = "ok"; it.file = null; up.lastOk = Date.now();
             if (it.pdfFile) { var f = it.pdfFile; it.pdfFile = null; if (!up.items.some(function (x) { return x.pdfFile === f && x.state !== "ok"; })) closePdf(f); }
-          }, function () {
-            it.tries = (it.tries || 0) + 1;
+          }, function (e) {
+            up.lastErr = (e && e.message) || ""; it.tries = (it.tries || 0) + 1;
             if (it.tries < 4) { it.state = "retry"; setTimeout(function () { if (it.state === "retry") { it.state = "wait"; pump(); } }, 2500 * it.tries); }
             else it.state = "bad";
           }).then(function () { up.busy--; pump(); if (up.redraw) up.redraw(); updatePill(); if (!up.busy) { scheduleSort(); if (up.refresh) up.refresh(); } });
