@@ -173,7 +173,10 @@
     return inp;
   }
   var PICK_CAM, PICK_GALLERY;
-  function pickers() { if (!PICK_CAM) { PICK_CAM = picker("image/*", false, true); PICK_GALLERY = picker("image/*", true, false); } }
+  // listing HEIC lets iPhones hand over the original photos straight away instead of converting each one to JPEG first
+  // (with dozens selected that conversion makes the picker's tick look frozen); the app shrinks and converts them itself
+  var IMG_TYPES = "image/heic,image/heif,image/jpeg,image/png,image/webp";
+  function pickers() { if (!PICK_CAM) { PICK_CAM = picker("image/*", false, true); PICK_GALLERY = picker(IMG_TYPES, true, false); } }
 
   function mount(el) {
     var uid = el.getAttribute("data-uid");
